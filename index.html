@@ -154,6 +154,7 @@
   #cLeg { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-size:.8rem; color:var(--muted); } #cLeg label { display:inline-flex; align-items:center; gap:5px; }
   .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:12px; }
   .panel h3 { margin:0 0 2px; font-size:1rem; } .panel .sub { margin:0 0 8px; color:var(--muted); font-size:.82rem; }
+  .fh { margin:10px 0 2px; font-size:.9rem; }
   .flist { margin:4px 0 8px; padding-left:18px; } .flist li { margin:4px 0; font-size:.9rem; }
   .homh { margin:14px 0 2px; font-size:.95rem; } .homchart { width:100%; max-width:420px; height:auto; display:block; }
   .minis { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
@@ -320,7 +321,7 @@
       <h3>What is in the community profile?</h3>
       <p>The address check shows a profile card for the address's community area: income, rent, home value, share of renters, housing cost burden, education, age, population change, commuting and car access, with each area's rank among the 77 and a citywide comparison, plus the mix of race and ethnicity and ages. These are estimates for the whole community area, mostly from the 2020-2024 American Community Survey, so they describe the area on average and not a particular block. Small areas have wide margins of error. The profile is not rated, because what counts as good depends on what you are looking for.</p>
       <h3>Credits</h3>
-      <p>Train stops, library branches, park boundaries, neighborhood boundaries and reported-crime data come from the City of Chicago Data Portal (Chicago Transit Authority, Chicago Public Library, Chicago Park District, City of Chicago and Chicago Police Department). Metra station locations are from Metra's published data. Divvy bike share stations are from the City of Chicago Data Portal. Live flood alerts and river gauge readings come from NOAA's National Weather Service (api.weather.gov and the National Water Prediction Service). Suburb boundaries on the Community explorer map are from the Chicago Metropolitan Agency for Planning (CMAP). Evanston arrests (2016 to 2021) are from the City of Evanston's police arrest data, leaving out arrests recorded at the police headquarters block on Elmwood Avenue (mostly warrants and station bookings, not where an incident happened), placed using its published coordinates, the U.S. Census Bureau geocoder and nearby addresses in the same file; Evanston's population is the 2020 Census count (78,110). Arrests are not reported crimes, so they are shown separately and are not compared with Chicago's crime rates. Rail line shapes on the Community explorer map: CTA 'L' lines from the City of Chicago Data Portal, and Metra and South Shore lines from a Metra lines file supplied by the site owner. The grocery store list was supplied by the site owner. Community area boundaries are from the City of Chicago Data Portal. Community area populations and demographic estimates (2020-2024 American Community Survey and other sources) are from the Chicago Metropolitan Agency for Planning (CMAP) Community Data Snapshots. Address search (Nominatim) and walking routes (Valhalla) are &copy; OpenStreetMap contributors, available under the Open Database License. Street map tiles are from OpenStreetMap (default) or Esri (selectable under the map). Election results (November 5, 2024) are from the Chicago Board of Election Commissioners, matched to the City's ward-precinct boundaries.</p>
+      <p>Train stops, library branches, park boundaries, neighborhood boundaries and reported-crime data come from the City of Chicago Data Portal (Chicago Transit Authority, Chicago Public Library, Chicago Park District, City of Chicago and Chicago Police Department). Metra station locations are from Metra's published data. Divvy bike share stations are from the City of Chicago Data Portal. Flood zones come from FEMA's National Flood Hazard Layer and past flood insurance claims from OpenFEMA. Live flood alerts and river gauge readings come from NOAA's National Weather Service (api.weather.gov and the National Water Prediction Service). Suburb boundaries on the Community explorer map are from the Chicago Metropolitan Agency for Planning (CMAP). Evanston arrests (2016 to 2021) are from the City of Evanston's police arrest data, leaving out arrests recorded at the police headquarters block on Elmwood Avenue (mostly warrants and station bookings, not where an incident happened), placed using its published coordinates, the U.S. Census Bureau geocoder and nearby addresses in the same file; Evanston's population is the 2020 Census count (78,110). Arrests are not reported crimes, so they are shown separately and are not compared with Chicago's crime rates. Rail line shapes on the Community explorer map: CTA 'L' lines from the City of Chicago Data Portal, and Metra and South Shore lines from a Metra lines file supplied by the site owner. The grocery store list was supplied by the site owner. Community area boundaries are from the City of Chicago Data Portal. Community area populations and demographic estimates (2020-2024 American Community Survey and other sources) are from the Chicago Metropolitan Agency for Planning (CMAP) Community Data Snapshots. Address search (Nominatim) and walking routes (Valhalla) are &copy; OpenStreetMap contributors, available under the Open Database License. Street map tiles are from OpenStreetMap (default) or Esri (selectable under the map). Election results (November 5, 2024) are from the Chicago Board of Election Commissioners, matched to the City's ward-precinct boundaries.</p>
       <h3>How are walking times measured?</h3>
       <p>The page finds the three closest places of each kind in a straight line, asks for a real walking route to each, and uses the shortest. If the route service can't be reached, it estimates from straight-line distance (x1.3 for streets, at 4.8 km/h) and marks the result "(estimated)". For parks, the walk is to the nearest point on the park's boundary.</p>
       <h3>What do Great, Good, Fair and Bad mean?</h3>
@@ -420,7 +421,7 @@ async function geocode(q) {
   const a = hit.address || {};
   const city = a.city || a.town || a.village || '';
   if (!/chicago|evanston/i.test(city) && !inEvanston(+hit.lat, +hit.lon)) throw new Error('That address does not appear to be in Chicago or Evanston (found: ' + hit.display_name + ').');
-  return { lat: +hit.lat, lon: +hit.lon, label: hit.display_name };
+  return { lat: +hit.lat, lon: +hit.lon, label: hit.display_name, zip: (a.postcode || '').slice(0, 5) };
 }
 
 // ---------- Built-in data (no internet needed) ----------
@@ -535,7 +536,8 @@ function rideFromDowntown(station, threshold) {
   const total = walk + ride;
   return {
     rating: rate(total, threshold, 'downtown'), mins: total,
-    text: `About ${Math.round(total)} min total: ${Math.round(walk)} min walk to ${sname}${station.est ? ' (estimated)' : ''} + about ${Math.round(ride)} min ${km < 0.5 ? 'in the Loop' : 'by ' + (metra ? 'Metra' : 'the L')} to the Loop (rough estimate from distance, not a schedule; excludes waiting and transfers).`
+    text: `About ${Math.round(total)} min total: ${Math.round(walk)} min walk to ${sname}${station.est ? ' (estimated)' : ''} + about ${Math.round(ride)} min ${km < 0.5 ? 'in the Loop' : 'by ' + (metra ? 'Metra' : 'the L')} to the Loop*.`,
+    note: '* Rough estimate from distance, not a schedule; excludes waiting and transfers.'
   };
 }
 
@@ -611,14 +613,13 @@ const HOM = (() => {
   return { list, years, partial, endTxt, endDay, dateTxt, byYear, byTod, near, rank, R, WALK_MIN };
 })();
 function busCard(o) {
-  const MIN = 10, R = MIN * SPEED_M_PER_MIN / CIRCUITY, dl = R / 111000, dn = dl / Math.cos(o.lat * Math.PI / 180);
+  const MIN = 5, R = MIN * SPEED_M_PER_MIN / CIRCUITY, dl = R / 111000, dn = dl / Math.cos(o.lat * Math.PI / 180);
   const hits = BUS_STOPS.filter(b => Math.abs(b[0] - o.lat) < dl && Math.abs(b[1] - o.lon) < dn)
     .map(b => ({ name: b[2], routes: b[3] ? b[3].split(',') : [], lat: b[0], lon: b[1], d: haversine(o, { lat: b[0], lon: b[1] }) })).filter(b => b.d <= R).sort((a, b) => a.d - b.d);
   const routes = [...new Set(hits.flatMap(b => b.routes))].sort((a, b) => (parseInt(a.replace(/\D/g, '')) || 999) - (parseInt(b.replace(/\D/g, '')) || 999) || a.localeCompare(b));
   const n = hits.length;
-  const html = `<p class="detail"><b>${n}</b> bus stop${n === 1 ? '' : 's'} within about a ${MIN}-minute walk (${(R / 1609.34).toFixed(2)} mi straight line)${n ? `, served by <b>${routes.length}</b> route${routes.length === 1 ? '' : 's'}: ${esc(routes.join(', '))}` : ''}.</p>` +
-'';
-  return { info: true, text: `${n} bus stops within ${MIN} min walk`, html, stops: hits.map(b => ({ name: b.name + (b.routes.length ? ' \u00b7 ' + b.routes.join(', ') : ''), lat: b.lat, lon: b.lon })) };
+  const html = `<p class="detail"><b>${routes.length}</b> bus route${routes.length === 1 ? '' : 's'} within a ${MIN}-minute walk${routes.length ? ': ' + esc(routes.join(', ')) : ''}.</p>`;
+  return { info: true, text: `${routes.length} bus routes within ${MIN} min walk`, html, stops: hits.map(b => ({ name: b.name + (b.routes.length ? ' \u00b7 ' + b.routes.join(', ') : ''), lat: b.lat, lon: b.lon })) };
 }
 function divvyCard(o) {
   const MIN = 10, R = MIN * SPEED_M_PER_MIN / CIRCUITY, dl = R / 111000, dn = dl / Math.cos(o.lat * Math.PI / 180);
@@ -627,11 +628,11 @@ function divvyCard(o) {
   return { html: `<p class="detail"><b>${n}</b> Divvy station${n === 1 ? '' : 's'} within about a ${MIN}-minute walk (${(R / 1609.34).toFixed(2)} mi straight line)${n ? `, with <b>${docks}</b> docks in service` : ''}.</p>`,
     stops: hits.map(b => ({ name: b.name + ' · ' + b.docks + ' docks', lat: b.lat, lon: b.lon })) };
 }
-const DIVVY_METRIC = { id: 'divvy', name: 'Divvy bike share', limit: 5, unit: 'min walk', gf: 2/5, ff: 10/5, weight: 1, sec: 'move',
+const DIVVY_METRIC = { id: 'divvy', name: 'Divvy bike share', limit: 5, unit: 'min walk', gf: 3/5, ff: 10/5, weight: 1, sec: 'move',
   help: 'Walking time to the nearest Divvy bike share station that is in service, plus how many stations and docks are within about a 10-minute walk. Station list from the City of Chicago Data Portal (December 2026); bike and dock availability changes through the day.',
   run: async (o, lim) => { const r = await evaluate(o, DATA.divvy, lim, 'divvy'), c = divvyCard(o); return { ...r, html: `<p class="detail">Nearest: ${esc(r.text)}</p>` + c.html, stops: c.stops }; } };
 const BUS_METRIC = { id: 'bus', name: 'Bus stop', limit: 10, unit: 'min walk', gf: 5/10, ff: 15/10, weight: 1, sec: 'move',
-  help: 'Walking time to the nearest CTA bus stop, plus how many stops and routes are within about a 10-minute walk. Each intersection counts once: stops for both directions are one stop.',
+  help: 'Walking time to the nearest CTA bus stop, plus the bus routes with a stop within about a 5-minute walk. Each intersection counts once: stops for both directions are one stop.',
   run: async (o, lim) => { const r = await evaluate(o, DATA.bus, lim, 'bus'), c = busCard(o); return { ...r, html: `<p class="detail">${esc(r.text)}</p>` + c.html, stops: c.stops }; } };
 // ---------- Flooding now (NOAA / National Weather Service, live) ----------
 const NOAA_ALERTS = (lat, lon) => `https://api.weather.gov/alerts/active?point=${lat.toFixed(4)},${lon.toFixed(4)}`;
@@ -642,10 +643,54 @@ async function getJSON(url, ms = 7000) {
   try { const r = await fetch(url, { signal: ctl.signal, headers: { Accept: 'application/geo+json, application/json' } }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
   finally { clearTimeout(t); }
 }
+// FEMA National Flood Hazard Layer (flood zones), with a mirror if FEMA's own server is down
+const NFHL_SRC = ['https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query', 'https://maps.nccs.nasa.gov/mapping/rest/services/hifld_open/national_flood_hazard/MapServer/5/query'];
+const nfhlQ = (base, o, dist) => base + '?' + new URLSearchParams({ geometry: o.lon.toFixed(6) + ',' + o.lat.toFixed(6), geometryType: 'esriGeometryPoint', inSR: '4326', spatialRel: 'esriSpatialRelIntersects', ...(dist ? { distance: String(dist), units: 'esriSRUnit_Meter' } : {}), outFields: '*', returnGeometry: 'false', f: 'json' });
+async function nfhl(o, dist) {
+  let err;
+  for (const b of NFHL_SRC) { try { const j = await getJSON(nfhlQ(b, o, dist), 9000); if (j.error) throw new Error(j.error.message); return (j.features || []).map(f => { const a = {}; Object.keys(f.attributes || {}).forEach(k => { a[k.toUpperCase()] = f.attributes[k]; }); return a; }); } catch (e) { err = e; } }
+  throw err;
+}
+function zoneClass(a) {
+  const z = String(a.FLD_ZONE || '').toUpperCase().trim(), st = String(a.ZONE_SUBTY || '').toUpperCase();
+  if (z === 'AREA NOT INCLUDED' || z === 'OPEN WATER') return null;
+  if (a.SFHA_TF === 'T' || /^(A|V)/.test(z)) return { k: 100, z, label: '100-year floodplain', cls: 'fail', text: `Zone ${z}: inside the 100-year floodplain (1% chance of flooding in any year; FEMA's Special Flood Hazard Area). Flood insurance is generally required for federally backed mortgages.` };
+  if (z === 'X' && /0\.2 ?PCT|0\.2%/.test(st)) return { k: 500, z, label: '500-year floodplain', cls: 'fair', text: 'Zone X (shaded): inside the 500-year floodplain (0.2% chance of flooding in any year), outside the 100-year floodplain.' };
+  if (z === 'X' && /LEVEE/.test(st)) return { k: 501, z, label: 'Reduced risk (levee)', cls: 'fair', text: 'Zone X: reduced flood risk because of a levee; the levee could still fail or be overtopped.' };
+  if (z === 'X') return { k: 0, z, label: 'Outside 100- and 500-year', cls: 'pass', text: 'Zone X (unshaded): outside both the 100-year and 500-year floodplains (minimal mapped flood hazard).' };
+  if (z === 'D') return { k: -1, z, label: 'Undetermined', cls: 'info', text: 'Zone D: possible but undetermined flood hazard (not studied).' };
+  return null;
+}
+const ZONE_RANK = { 100: 4, 500: 3, 501: 2, '-1': 1, 0: 0 };
 async function floodCard(o) {
-  const [al, ga] = await Promise.allSettled([getJSON(NOAA_ALERTS(o.lat, o.lon)), getJSON(NOAA_GAUGES(o.lat, o.lon))]);
+  const zip = o.zip || ((/\b(60\d{3})\b/.exec(o.label || '') || [])[1]) || '';
+  const claimsUrl = zip ? 'https://www.fema.gov/api/open/v2/FimaNfipClaims?' + new URLSearchParams({ $filter: `reportedZipCode eq '${zip}'`, $select: 'yearOfLoss,dateOfLoss', $top: '10000', $count: 'true' }) : null;
+  const [fz, fzNear, cl, al, ga] = await Promise.allSettled([nfhl(o), nfhl(o, 150), claimsUrl ? getJSON(claimsUrl, 12000) : Promise.reject(new Error('no zip')), getJSON(NOAA_ALERTS(o.lat, o.lon)), getJSON(NOAA_GAUGES(o.lat, o.lon))]);
   const fmtT = t => { try { return new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
-  let html = '';
+  let html = '<h4 class="fh">FEMA floodplain</h4>', zone = null;
+  if (fz.status === 'fulfilled') {
+    const cs = fz.value.map(zoneClass).filter(Boolean).sort((a, b) => ZONE_RANK[b.k] - ZONE_RANK[a.k]);
+    zone = cs[0] || null;
+    if (zone) html += `<p class="detail"><span class="badge small ${zone.cls}">${esc(zone.label)}</span> ${esc(zone.text)}</p>`;
+    else html += '<p class="detail">No FEMA flood zone is mapped at this point.</p>';
+    if (zone && zone.k !== 100 && fzNear.status === 'fulfilled') {
+      const nr = fzNear.value.map(zoneClass).filter(Boolean);
+      if (nr.some(c => c.k === 100)) html += '<p class="detail">The 100-year floodplain is within about 500 ft, so check the exact lot on FEMA’s map.</p>';
+      else if (zone.k === 0 && nr.some(c => c.k === 500)) html += '<p class="detail">The 500-year floodplain is within about 500 ft.</p>';
+    }
+    html += `<p class="limit">From FEMA’s National Flood Hazard Layer. <a href="https://msc.fema.gov/portal/search?AddressQuery=${encodeURIComponent(o.lat.toFixed(5) + ',' + o.lon.toFixed(5))}" target="_blank" rel="noopener">Open the official flood map</a>.</p>`;
+  } else html += '<p class="detail">Could not reach FEMA’s flood map service, so the flood zone is not shown. Try again later.</p>';
+  html += `<h4 class="fh">Past flooding (flood insurance claims${zip ? ', ZIP ' + esc(zip) : ''})</h4>`;
+  if (cl.status === 'fulfilled' && cl.value && Array.isArray(cl.value.FimaNfipClaims)) {
+    const rows = cl.value.FimaNfipClaims, n = (cl.value.metadata && cl.value.metadata.count) || rows.length;
+    const by = {}; rows.forEach(r => { const y = +r.yearOfLoss || (r.dateOfLoss ? +String(r.dateOfLoss).slice(0, 4) : 0); if (y) by[y] = (by[y] || 0) + 1; });
+    const yrs = Object.keys(by).map(Number).sort((a, b) => a - b), top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const since = yrs.filter(y => y >= new Date().getFullYear() - 10).reduce((q, y) => q + by[y], 0);
+    html += n ? `<p class="detail"><b>${fmtN(n)}</b> paid flood insurance claim${n === 1 ? '' : 's'} in ZIP ${esc(zip)} since ${yrs[0] || 1978}; <b>${since}</b> in the last 10 years. Biggest years: ${top.map(([y, c]) => `${y} (${c})`).join(', ')}.</p>`
+      : `<p class="detail">No paid flood insurance claims on record for ZIP ${esc(zip)}.</p>`;
+    html += '<p class="limit">FEMA National Flood Insurance Program claims by ZIP code (OpenFEMA). Only insured properties appear, and most Chicago homes are not insured for flood, so this undercounts flooding; it shows which years hit the area.</p>';
+  } else html += zip ? '<p class="detail">Could not reach FEMA’s claims service, so past flood claims are not shown.</p>' : '<p class="detail">No ZIP code was found for this address, so past flood claims are not shown.</p>';
+  html += '<h4 class="fh">Flooding now (NOAA)</h4>';
   if (al.status === 'fulfilled') {
     const fl = ((al.value && al.value.features) || []).map(f => f.properties || {}).filter(p => /flood/i.test(p.event || ''));
     html += fl.length ? `<p class="detail"><b>Active flood alert${fl.length > 1 ? 's' : ''} for this location:</b></p><ul class="flist">${fl.map(p => `<li><span class="badge small ${/warning/i.test(p.event) ? 'fail' : 'fair'}">${esc(p.event)}</span> ${esc(p.headline || '')}${p.ends || p.expires ? ` (until ${esc(fmtT(p.ends || p.expires))})` : ''}</li>`).join('')}</ul>`
@@ -660,11 +705,11 @@ async function floodCard(o) {
       return `<li><span class="badge small ${st[1]}">${esc(st[0])}</span> <a href="https://water.noaa.gov/gauges/${encodeURIComponent(String(a.gaugelid || '').toLowerCase())}" target="_blank" rel="noopener">${esc(a.location || a.gaugelid || 'Gauge')}</a>${a.waterbody ? ' (' + esc(a.waterbody) + ')' : ''}, ${(a.d / 1609.34).toFixed(1)} mi away${obs ? ': ' + obs + fs : ''}${a.obstime ? ', ' + esc(fmtT(a.obstime)) : ''}</li>`; }).join('')}</ul>`;
     else html += '<p class="detail">No NOAA river or lake gauges within about 9 miles.</p>';
   } else html += '<p class="detail">Could not reach the NOAA river gauge service, so nearby gauge readings are not shown.</p>';
-  html += '<p class="limit">Live from NOAA’s National Weather Service when you check the address. This shows current conditions, not long-term flood risk; most Chicago flooding is basement and street flooding from heavy rain, which gauges do not measure.</p>';
-  return { info: true, text: '', html };
+  html += '<p class="limit">Live from NOAA’s National Weather Service. Most Chicago flooding is basement and street flooding from heavy rain, which floodplain maps and river gauges do not capture.</p>';
+  return { info: true, text: zone ? zone.label : '', html };
 }
-const FLOOD_METRIC = { id: 'flood', name: 'Flooding now (NOAA)', info: true, sec: 'safety',
-  help: 'Live from NOAA’s National Weather Service: any active flood watch, warning or advisory covering the address, and the latest status of the three nearest river and lake gauges (within about 9 miles). Not rated.',
+const FLOOD_METRIC = { id: 'flood', name: 'Flooding', info: true, sec: 'safety',
+  help: 'Looked up live: the FEMA flood zone at the address (100-year floodplain = Zones A and AE; 500-year = shaded Zone X), paid flood insurance claims in the ZIP code (OpenFEMA), and NOAA’s active flood alerts and nearby river gauge readings. Not rated.',
   run: (o) => floodCard(o) };
 function homWalkCard(o) {
   const H = HOM, hits = H.near(o.lat, o.lon), pts = hits.map(x => x.p), n = pts.length;
@@ -868,7 +913,7 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.matche
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-secall]'); if (!b) return; const open = b.dataset.secall === '1'; document.querySelectorAll('#grid details.sbox').forEach(d => { d.open = open; SEC_OPEN[d.dataset.sec] = open; }); });
 window.addEventListener('beforeprint', () => { document.querySelectorAll('#grid details.sbox').forEach(d => { d.dataset.wasOpen = d.open ? '1' : ''; d.open = true; }); });
 window.addEventListener('afterprint', () => { document.querySelectorAll('#grid details.sbox').forEach(d => { d.open = d.dataset.wasOpen === '1'; }); });
-const SHORT = { divvy: 'Divvy', flood: 'Flooding now', bus: 'Bus stop', homwalk: 'Homicides nearby', transit: 'Train station', library: 'Library', park: 'Park', grocery: 'Grocery', downtown: 'Downtown by train', rec: 'Indoor rec space' };
+const SHORT = { divvy: 'Divvy', flood: 'Flooding', bus: 'Bus stop', homwalk: 'Homicides nearby', transit: 'Train station', library: 'Library', park: 'Park', grocery: 'Grocery', downtown: 'Downtown by train', rec: 'Indoor rec space' };
 function scoreEntries(rows) {
   const out = [], seen = new Set();
   rows.filter(r => !r.res.error && !r.res.info).forEach(r => {
@@ -967,7 +1012,7 @@ function render(label, rows, hood, origin) {
     sect[bucket].push(`<div class="card${res.html ? ' wide' : ''}">
       <div class="cardhead"><span class="badge ${bad ? 'info' : cls[res.rating]}">${bad ? 'INFO' : word[res.rating]}</span>
         <h3>${esc(res.title || m.name)}</h3><span class="tip" tabindex="0" aria-label="${esc(helpOf(m, lim))}" data-tip="${esc(helpOf(m, lim))}">?</span></div>
-      ${res.html ? res.html : `<p class="detail">${esc(res.text)}</p>`}
+      ${res.html ? res.html : `<p class="detail">${esc(res.text)}</p>`}${res.note ? `<p class="limit">${esc(res.note)}</p>` : ''}
       ${barsHtml(res)}
     </div>`);
   });

@@ -483,7 +483,7 @@ const DATA = {
   })
 };
 
-DATA.senior = SENIOR.map(r => ({ tags: { name: r[0], network: 'DFSS', extra: r[3] }, pts: [{ lat: r[1], lon: r[2] }] }));
+DATA.senior = SENIOR.map(r => ({ tags: { name: r[0], network: 'DFSS' }, pts: [{ lat: r[1], lon: r[2] }] }));
 DATA.divvy = DIVVY.map(b => ({ tags: { name: b[2], network: 'Divvy', extra: b[3] + ' docks' }, pts: [{ lat: b[0], lon: b[1] }] }));
 DATA.bus = BUS_STOPS.map(b => ({ tags: { name: b[2], network: 'CTA bus', extra: b[3] ? 'route' + (b[3].includes(',') ? 's ' : ' ') + b[3].replace(/,/g, ', ') : '' }, pts: [{ lat: b[0], lon: b[1] }] }));
 DATA.rec = [
@@ -551,8 +551,7 @@ function rideFromDowntown(station, threshold) {
   const total = walk + ride;
   return {
     rating: rate(total, threshold, 'downtown'), mins: total,
-    text: `About ${Math.round(total)} min total: ${Math.round(walk)} min walk to ${sname}${station.est ? ' (estimated)' : ''} + about ${Math.round(ride)} min ${km < 0.5 ? 'in the Loop' : 'by ' + (metra ? 'Metra' : 'the L')} to the Loop*.`,
-    note: '* Rough estimate from distance, not a schedule; excludes waiting and transfers.'
+    text: `About ${Math.round(total)} min total: ${Math.round(walk)} min walk to ${sname}${station.est ? ' (estimated)' : ''} + about ${Math.round(ride)} min ${km < 0.5 ? 'in the Loop' : 'by ' + (metra ? 'Metra' : 'the L')} to the Loop.`
   };
 }
 
@@ -746,6 +745,10 @@ const sevCity = w => { let v = 0, p = 0, o = 0, h = 0; BG.list.forEach(g => { v 
 const sevNote = w => `Counting homicides ${w.h}\u00d7, other violent incidents ${w.v}\u00d7, property ${w.p}\u00d7 and other ${w.o}\u00d7`;
 const cityRate = () => BGROUPS.city[CRIME_STATE.ny - 1] / BGROUPS.pop * 1000;
 
+function shortTrend(y) {
+  const L = CRIME_STATE.ny - 1;
+  return CRIME_STATE.ny < 2 || Math.max(y[0], y[L]) < 20 || !y[0] ? '' : ` \u00b7 ${signed(pctChange(y[0], y[L]))} since ${CRIME_YEARS[0]}`;
+}
 function trendText(yearTotals) {
   const { ny, cityYear } = CRIME_STATE, last = ny - 1;
   if (ny < 2) return '';
@@ -762,7 +765,7 @@ function crimeNbCheck(origin, limit) {
   if (!ns.length || pop < 50) return { error: true, text: 'No neighboring block groups with residents.' };
   const year = [0, 1, 2].map(y => ns.reduce((q, x) => q + x.year[y], 0)), v = ns.reduce((q, x) => q + x.v, 0), pr = ns.reduce((q, x) => q + x.p, 0), hm = ns.reduce((q, x) => q + x.h, 0), o = Math.max(0, year[last] - v - pr - hm);
   const w = sevNow(), rt = year[last] / pop * 1000, wr = ns.reduce((q, x) => q + sevOf(x.v, x.p, x.o, w, x.h), 0) / pop * 1000, pct = Math.min(100, 1 + sevCuts(w).nb.filter(c => c < wr).length);
-  return { rating: rate(pct, limit), pct, text: `${rt.toFixed(1)} reported incidents per 1,000 residents across the ${ns.length} block groups that border yours in ${CRIME_YEARS[last]} (${fmtN(pop)} residents: ${hm} homicide${hm === 1 ? '' : 's'}, ${v} other violent, ${pr} property and ${o} other incidents). ${sevNote(w)}, the weighted rate is ${wr.toFixed(1)} per 1,000, ${ordinal(pct)} percentile of Chicago residents, lower is better.${trendText(year)}${busyNote(origin)}` };
+  return { rating: rate(pct, limit), pct, short: `${ordinal(pct)} percentile \u00b7 ${rt.toFixed(1)} incidents per 1,000 residents across ${ns.length} block groups${shortTrend(year)}`, text: `${rt.toFixed(1)} reported incidents per 1,000 residents across the ${ns.length} block groups that border yours in ${CRIME_YEARS[last]} (${fmtN(pop)} residents: ${hm} homicide${hm === 1 ? '' : 's'}, ${v} other violent, ${pr} property and ${o} other incidents). ${sevNote(w)}, the weighted rate is ${wr.toFixed(1)} per 1,000, ${ordinal(pct)} percentile of Chicago residents, lower is better.${trendText(year)}${busyNote(origin)}` };
 }
 
 function crimeCheck(origin, limit) {
@@ -770,7 +773,7 @@ function crimeCheck(origin, limit) {
   if (!g) return { error: true, text: 'This address is not in a block group with residents (a park, industrial area or similar), so there is no rate per resident.' };
   const w = sevNow(), rt = g.year[last] / g.pop * 1000, wr = sevOf(g.v, g.p, g.o, w, g.h) / g.pop * 1000, cuts = sevCuts(w).own, pct = Math.min(100, 1 + cuts.filter(c => c < wr).length);
   const small = g.pop < 500 ? ` Only ${fmtN(g.pop)} residents live here, so this rate swings a lot.` : '';
-  return { rating: rate(pct, limit), pct, text: `${rt.toFixed(1)} reported incidents per 1,000 residents in your block group in ${CRIME_YEARS[last]} (citywide ${cityRate().toFixed(1)}; ${fmtN(g.pop)} residents: ${g.h} homicide${g.h === 1 ? '' : 's'}, ${g.v} other violent, ${g.p} property and ${g.o} other incidents). ${sevNote(w)}, the weighted rate is ${wr.toFixed(1)} per 1,000 (citywide ${sevCity(w).toFixed(1)}), ${ordinal(pct)} percentile of Chicago residents, lower is better.${trendText(g.year)}${small}${busyNote(origin)}` };
+  return { rating: rate(pct, limit), pct, short: `${ordinal(pct)} percentile \u00b7 ${rt.toFixed(1)} incidents per 1,000 residents (city ${cityRate().toFixed(1)})${shortTrend(g.year)}${g.pop < 500 ? ' \u00b7 few residents, so this swings a lot' : ''}`, text: `${rt.toFixed(1)} reported incidents per 1,000 residents in your block group in ${CRIME_YEARS[last]} (citywide ${cityRate().toFixed(1)}; ${fmtN(g.pop)} residents: ${g.h} homicide${g.h === 1 ? '' : 's'}, ${g.v} other violent, ${g.p} property and ${g.o} other incidents). ${sevNote(w)}, the weighted rate is ${wr.toFixed(1)} per 1,000 (citywide ${sevCity(w).toFixed(1)}), ${ordinal(pct)} percentile of Chicago residents, lower is better.${trendText(g.year)}${small}${busyNote(origin)}` };
 }
 
 const CA_VISITOR_AREAS = ['Loop', 'Near North Side', 'Near West Side', 'Near South Side', "O'Hare"];
@@ -801,7 +804,8 @@ function crimeCommunityCheck(origin, limit) {
   const first = cats.reduce((q, c) => q + c[0], 0), now = cats.reduce((q, c) => q + c[L], 0);
   const trend = first >= 20 ? ` Trend: ${signed(pctChange(first, now))} since ${CRIME_YEARS[0]} (${fmtN(first)} to ${fmtN(now)} incidents).` : '';
   const note = pop < 10000 ? ' Small population, so this rate swings a lot.' : CA_VISITOR_AREAS.includes(name) ? ' Many visitors and workers relative to residents, so the rate per resident runs high.' : '';
-  return { rating: rate(pct, limit), text: `${name}: ${mine.toFixed(1)} reported incidents per 1,000 residents in ${CRIME_YEARS[L]} (citywide ${city.toFixed(1)}). Per 1,000: homicide ${per(3)}, other violent ${per(0)}, property ${per(1)}, other ${per(2)}. ${sevNote(w)}, the weighted rate is ${wmine.toFixed(1)}, ${ordinal(Math.max(1, Math.round(pct)))} percentile of Chicago's 77 community areas, lower is better.${trend}${note}` };
+  const ctr = first >= 20 ? ` \u00b7 ${signed(pctChange(first, now))} since ${CRIME_YEARS[0]}` : '';
+  return { rating: rate(pct, limit), short: `${name} \u00b7 ${ordinal(Math.max(1, Math.round(pct)))} percentile of 77 areas \u00b7 ${mine.toFixed(1)} per 1,000 (city ${city.toFixed(1)})${ctr}`, text: `${name}: ${mine.toFixed(1)} reported incidents per 1,000 residents in ${CRIME_YEARS[L]} (citywide ${city.toFixed(1)}). Per 1,000: homicide ${per(3)}, other violent ${per(0)}, property ${per(1)}, other ${per(2)}. ${sevNote(w)}, the weighted rate is ${wmine.toFixed(1)}, ${ordinal(Math.max(1, Math.round(pct)))} percentile of Chicago's 77 community areas, lower is better.${trend}${note}` };
 }
 const fmtN = n => Math.round(n).toLocaleString('en-US');
 
@@ -830,7 +834,7 @@ const METRICS = [
     run: (o, lim) => evaluate(o, DATA.rec, lim, 'rec') },
   { id: 'senior', name: 'Senior center', limit: 20, unit: 'min walk', weight: 0,
     help: 'Walking time to the nearest City of Chicago senior center (21 regional and satellite centers run by the Department of Family and Support Services). Rated, but its weight starts at 0 so it does not change the overall score; raise the weight under Limits if it matters to you.',
-    run: async (o, lim) => { const r = await evaluate(o, DATA.senior, lim, 'senior'); const h = r.best && SENIOR.find(x => x[0] === r.best.name); return h ? { ...r, sub: esc(h[4]) } : r; } },
+    run: (o, lim) => evaluate(o, DATA.senior, lim, 'senior') },
   { id: 'crime', group: 'crime', sub: 'Your block group', name: 'Crime in your block group (per 1,000 residents)', limit: 30, unit: 'percentile', gf: 0.5, ff: 50/30, share: 2,
     help: 'Reported incidents in the address\'s census block group (about 600 to 3,000 residents) in the latest full year, divided by its 2020 Census population and ranked against every Chicago block group, counting each resident once. The change since the first year is shown too. A lower percentile is better.',
     run: (o, lim) => crimeCheck(o, lim) },
@@ -994,16 +998,17 @@ function render(label, rows, hood, origin) {
       const members = rows.filter(r => r.m.group === m.group), g = GROUPS[m.group];
       const ok = members.some(r => !r.res.error && !r.res.info), gsc = ok ? scoreEntries(members)[0] : null, lvl = ok ? gsc.rating : null;
       const frac = f => Math.abs(f - 2 / 3) < .01 ? 'two thirds' : Math.abs(f - 1 / 3) < .01 ? 'one third' : Math.abs(f - 1) < .01 ? 'all' : Math.round(f * 100) + '%';
-      const hb = m.group === 'crime' && origin ? (() => { const home = findBG(origin.lat, origin.lon); if (!home) return ''; const nb = home.nb.map(i => BG.list[i]); const hn = nb.reduce((q, x) => q + x.h, 0); return `<div class="gsum"><b>Homicides in ${CRIME_YEARS[CRIME_YEARS.length - 1]}:</b> ${home.h} in your block group, ${hn} in the ${nb.length} surrounding block groups. Each counts ${sevNow().h}\u00d7 in the crime rating (Limits).</div>`; })() : '';
-      const gline = (gsc && gsc.pct != null ? `<div class="gsum">Combined: ${ordinal(Math.max(1, gsc.pct))} percentile (${gsc.parts.map(([n, p, f]) => `${n.toLowerCase()} ${ordinal(Math.max(1, p))}, ${frac(f)}`).join('; ')}).${(() => { const cm = METRICS.find(x => x.id === 'crime'), cl = getLimit(cm), F = f => Math.floor(cl * f + 1e-9); return ` Great at ${F(cm.gf)} or below, Good at ${cl}, Fair at ${F(cm.ff)}, Bad above ${F(cm.ff)}.`; })()}</div>` : '') + hb;
+      const hb = m.group === 'crime' && origin ? (() => { const home = findBG(origin.lat, origin.lon); if (!home) return ''; const nb = home.nb.map(i => BG.list[i]); const hn = nb.reduce((q, x) => q + x.h, 0); return `<div class="gsum"><b>Homicides in ${CRIME_YEARS[CRIME_YEARS.length - 1]}:</b> ${home.h} in your block group, ${hn} in the ${nb.length} around it.</div>`; })() : '';
+      const gline = (gsc && gsc.pct != null ? `<div class="gsum"><b>Combined: ${ordinal(Math.max(1, gsc.pct))} percentile</b> of Chicago residents (lower is better).${origin ? esc(busyNote(origin)) : ''}</div>` : '') + hb;
+      const gtip = g.help + (gsc && gsc.pct != null && gsc.parts ? `\n\nCombined ${ordinal(Math.max(1, gsc.pct))} percentile = ${gsc.parts.map(([n, p, f]) => `${n.toLowerCase()} ${ordinal(Math.max(1, p))} (${frac(f)})`).join(' + ')}.` : '') + (m.group === 'crime' ? (() => { const cm = METRICS.find(x => x.id === 'crime'), cl = getLimit(cm), F = f => Math.floor(cl * f + 1e-9); return `\nGreat at ${F(cm.gf)} or below \u00b7 Good at ${cl} \u00b7 Fair at ${F(cm.ff)} \u00b7 Bad above ${F(cm.ff)}.\nHomicides count ${sevNow().h}\u00d7 (change under Limits).`; })() : '');
       chips.safety = chips.safety.filter(c => c.name !== g.name).concat([{ name: g.name, rating: lvl }]);
       sect.safety.push(`<div class="card group">
       <div class="cardhead"><span class="badge ${ok ? cls[lvl] : 'info'}">${ok ? word[lvl] : 'INFO'}</span>
-        <h3>${esc(g.name)}</h3><span class="tip" tabindex="0" aria-label="${esc(g.help)}" data-tip="${esc(g.help)}">?</span></div>${gline}
+        <h3>${esc(g.name)}</h3><span class="tip" tabindex="0" aria-label="${esc(gtip)}" data-tip="${esc(gtip)}">?</span></div>${gline}
       <div class="subs">${members.map(({ m: mm, lim: ll, res: rr }) => {
         const b = !!rr.error || !!rr.info;
-        return `<div class="subitem"><div class="subhead"><span class="badge small ${b ? 'info' : cls[rr.rating]}">${b ? 'INFO' : word[rr.rating]}</span><h4>${esc(mm.sub)}</h4>${mm.share === 0 ? '<span class="notscored">not scored</span>' : ''}<span class="tip" tabindex="0" aria-label="${esc(helpOf(mm, ll))}" data-tip="${esc(helpOf(mm, ll))}">?</span></div>
-          <p class="detail">${esc(rr.text)}</p>${barsHtml(rr)}</div>`;
+        return `<div class="subitem"><div class="subhead"><span class="badge small ${b ? 'info' : cls[rr.rating]}">${b ? 'INFO' : word[rr.rating]}</span><h4>${esc(mm.sub)}</h4>${mm.share === 0 ? '<span class="notscored">not scored</span>' : ''}<span class="tip" tabindex="0" aria-label="${esc(helpOf(mm, ll) + (rr.short ? '\n\n' + rr.text : ''))}" data-tip="${esc(helpOf(mm, ll) + (rr.short ? '\n\n' + rr.text : ''))}">?</span></div>
+          <p class="detail">${esc(rr.short || rr.text)}</p>${barsHtml(rr)}</div>`;
       }).join('')}</div>
     </div>`);
       return;

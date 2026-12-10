@@ -46,6 +46,21 @@
   .bpills { display:flex; gap:6px; flex-wrap:wrap; } .bpills .badge { padding:3px 10px; border-radius:999px; min-width:0; }
   .addr { color:var(--muted); font-size:.85rem; flex:1 1 260px; margin:0; }
   .acts { display:flex; gap:6px; flex-wrap:wrap; }
+  details.sbox { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:0 12px; margin:0 0 10px; }
+  details.sbox[open] { padding-bottom:12px; }
+  details.sbox > summary { list-style:none; display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:12px 2px; min-height:24px; cursor:pointer; }
+  details.sbox > summary::-webkit-details-marker { display:none; }
+  details.sbox > summary:focus-visible { outline:2px solid #2457d6; outline-offset:2px; border-radius:8px; }
+  .schev { width:8px; height:8px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(-45deg); transition:transform .15s; margin:0 4px 0 2px; flex:none; }
+  details.sbox[open] .schev { transform:rotate(45deg); }
+  .stitle { font-size:.78rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+  .snote { font-size:.75rem; color:var(--muted); }
+  .schips { margin-left:auto; display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; }
+  .schip { font-size:.72rem; font-weight:600; border-radius:6px; padding:2px 8px; }
+  .schip.great { background:#166534; color:#fff; } .schip.pass { background:#ecfccb; color:#3f6212; } .schip.fair { background:#fef3c7; color:#92400e; } .schip.fail { background:#fee2e2; color:#991b1b; } .schip.info { background:#eef2ff; color:#3730a3; }
+  .sectools { display:flex; justify-content:flex-end; gap:6px; margin:0 0 8px; }
+  .sectools button { border:1px solid var(--line); background:var(--card); border-radius:8px; padding:5px 10px; font:inherit; font-size:.8rem; cursor:pointer; color:inherit; }
+  html.printing .sectools, html.printing .schips { display:none; }
   .sec { font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:16px 2px 6px; }
   .sec:first-child { margin-top:4px; }
   .cgrid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; } .cgrid.one { grid-template-columns:minmax(0,1fr); }
@@ -120,6 +135,9 @@
   #cmapwrap { position:sticky; top:12px; }
   #cmap { position:relative; height:min(78vh,720px); min-height:420px; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#e9edf0; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; }
   #cmap.drag { cursor:grabbing; }
+  .accitem { display:inline-flex; align-items:center; gap:4px; margin-right:10px; white-space:nowrap; }
+  .accbig { font-size:.95rem; line-height:1.6; margin:6px 0 10px; }
+  .accbig b { font-size:1.25rem; color:#15803d; }
   #cTip { position:absolute; z-index:5; pointer-events:none; background:rgba(28,34,48,.92); color:#fff; font-size:.78rem; padding:3px 8px; border-radius:6px; white-space:nowrap; }
   .tkey { display:inline-flex; align-items:center; gap:4px; margin-left:4px; font-size:.78rem; color:var(--muted); }
   .tkey i { display:inline-block; width:18px; height:4px; border-radius:2px; }
@@ -175,6 +193,9 @@
   .up { color:var(--fail); } .down { color:var(--pass); }
   .cbar { display:grid; grid-template-columns:92px 1fr 86px; gap:8px; align-items:center; margin:5px 0; font-size:.84rem; } .cbar .tr { height:10px; background:var(--line); border-radius:5px; overflow:hidden; } .cbar .tr i { display:block; height:100%; background:var(--accent); } .cbar .num { text-align:right; } .cbar small { color:var(--muted); }
   #hoodList { max-height:380px; overflow:auto; border-top:1px solid var(--line); }
+  .hrow.at, .hrow.at.dhead { grid-template-columns:1fr 64px 92px 64px 64px; }
+  .hrow.at small { color:var(--muted); font-size:.7rem; }
+  .linkbtn { background:none; border:0; padding:6px 0; color:#2457d6; font:inherit; font-size:.85rem; text-decoration:underline; cursor:pointer; }
   .hrow { display:grid; grid-template-columns:24px 1fr 62px 62px 62px; gap:6px; align-items:baseline; border-bottom:1px solid var(--line); padding:6px 4px; font-size:.82rem; }
   .hrow.head { position:sticky; top:0; background:var(--card); color:var(--muted); font-size:.74rem; font-weight:600; }
   .hrow .n { color:var(--muted); } .hrow .num { text-align:right; font-variant-numeric:tabular-nums; }
@@ -251,11 +272,12 @@
 
   <div id="tabCrime" hidden>
     <div class="cctl">
-      <div class="seg" id="cView"><button type="button" data-view="crime" class="on">Crime</button><button type="button" data-view="demo">Demographics</button></div>
+      <div class="seg" id="cView"><button type="button" data-view="crime" class="on">Crime</button><button type="button" data-view="demo">Demographics</button><button type="button" data-view="access">Walk access</button></div>
       <span id="cCrimeCtl" class="cgrp"><div class="seg" id="cGeo" role="group" aria-label="Map areas"><button type="button" data-geo="ca" class="on">Community areas</button><button type="button" data-geo="bg">Block groups</button></div><div class="seg" id="cCat"><button type="button" data-cat="all" class="on">All crime</button><button type="button" data-cat="homicide">Homicide</button><button type="button" data-cat="violent">Violent</button><button type="button" data-cat="property">Property</button><button type="button" data-cat="other">Other</button></div>
       <label>Year <select id="cYear"></select></label>
       <label>Map shows <select id="cMode"><option value="count">Incidents per 1,000 residents</option><option value="change">Change since first year</option></select></label><span id="cGeoNote" class="hint" hidden></span></span>
       <span id="cDemoCtl" class="cgrp" hidden><label>Show <select id="dMetric"></select></label></span>
+      <span id="cAccCtl" class="cgrp" hidden></span>
     </div>
     <div id="clayout">
       <div id="cmapwrap">
@@ -724,6 +746,11 @@ const getWeight = m => {
   return isFinite(n) && n >= 0 ? n : (m.group ? GROUPS[m.group].weight : m.weight);
 };
 // Each measure counts once; a group (crime) is one entry whose points are the share-weighted mean of its parts.
+const SEC_OPEN = { move: true, needs: true, safety: true, comm: false };
+document.addEventListener('toggle', e => { const d = e.target; if (d && d.matches && d.matches('details.sbox') && !document.documentElement.classList.contains('printing')) SEC_OPEN[d.dataset.sec] = d.open; }, true);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-secall]'); if (!b) return; const open = b.dataset.secall === '1'; document.querySelectorAll('#grid details.sbox').forEach(d => { d.open = open; SEC_OPEN[d.dataset.sec] = open; }); });
+window.addEventListener('beforeprint', () => { document.querySelectorAll('#grid details.sbox').forEach(d => { d.dataset.wasOpen = d.open ? '1' : ''; d.open = true; }); });
+window.addEventListener('afterprint', () => { document.querySelectorAll('#grid details.sbox').forEach(d => { d.open = d.dataset.wasOpen === '1'; }); });
 const SHORT = { transit: 'Train station', library: 'Library', park: 'Park', grocery: 'Grocery', downtown: 'Downtown by train', rec: 'Indoor rec space' };
 function scoreEntries(rows) {
   const out = [], seen = new Set();
@@ -794,16 +821,20 @@ function render(label, rows, hood, origin) {
   const helpOf = (m, lim) => (m.help || '') + limitText(m, lim);
   const barsHtml = res => res.bars ? `<div class="bars">${res.bars.map(b => `<div class="bar"><span>${esc(b.label)}</span><div class="track"><div class="fill" style="width:${b.pct}%"></div><i class="mark" style="left:${b.city}%"></i></div><span>${b.pct}%</span></div>`).join('')}</div><p class="limit">Tick = citywide share</p>` : '';
   const done = new Set();
-  const sect = { needs: [], safety: [], comm: [] };
+  const sect = { move: [], needs: [], safety: [], comm: [] }, chips = { move: [], needs: [], safety: [], comm: [] };
+  const MOVE_IDS = ['transit', 'downtown', 'cta', 'metra'];
   rows.forEach(({ m, lim, res }) => {
-    const bucket = m.group ? 'safety' : (m.info ? 'comm' : 'needs');
+    const bucket = m.group ? 'safety' : (m.info ? 'comm' : (MOVE_IDS.includes(m.id) ? 'move' : 'needs'));
+    chips[bucket].push({ name: m.group ? GROUPS[m.group].name : (SHORT[m.id] || m.name), rating: m.group ? null : (!res || res.error || res.info ? null : res.rating) });
     if (m.group) {
       if (done.has(m.group)) return;
       done.add(m.group);
       const members = rows.filter(r => r.m.group === m.group), g = GROUPS[m.group];
       const ok = members.some(r => !r.res.error && !r.res.info), gsc = ok ? scoreEntries(members)[0] : null, lvl = ok ? gsc.rating : null;
       const frac = f => Math.abs(f - 2 / 3) < .01 ? 'two thirds' : Math.abs(f - 1 / 3) < .01 ? 'one third' : Math.abs(f - 1) < .01 ? 'all' : Math.round(f * 100) + '%';
-      const gline = gsc && gsc.pct != null ? `<div class="gsum">Combined: ${ordinal(Math.max(1, gsc.pct))} percentile (${gsc.parts.map(([n, p, f]) => `${n.toLowerCase()} ${ordinal(Math.max(1, p))}, ${frac(f)}`).join('; ')}).${(() => { const cm = METRICS.find(x => x.id === 'crime'), cl = getLimit(cm), F = f => Math.floor(cl * f + 1e-9); return ` Great at ${F(cm.gf)} or below, Good at ${cl}, Fair at ${F(cm.ff)}, Bad above ${F(cm.ff)}.`; })()}</div>` : '';
+      const hb = m.group === 'crime' && origin ? (() => { const home = findBG(origin.lat, origin.lon); if (!home) return ''; const nb = home.nb.map(i => BG.list[i]); const hn = nb.reduce((q, x) => q + x.h, 0); return `<div class="gsum"><b>Homicides in ${CRIME_YEARS[CRIME_YEARS.length - 1]}:</b> ${home.h} in your block group, ${hn} in the ${nb.length} surrounding block groups. Each counts ${sevNow().h}\u00d7 in the crime rating (Limits).</div>`; })() : '';
+      const gline = (gsc && gsc.pct != null ? `<div class="gsum">Combined: ${ordinal(Math.max(1, gsc.pct))} percentile (${gsc.parts.map(([n, p, f]) => `${n.toLowerCase()} ${ordinal(Math.max(1, p))}, ${frac(f)}`).join('; ')}).${(() => { const cm = METRICS.find(x => x.id === 'crime'), cl = getLimit(cm), F = f => Math.floor(cl * f + 1e-9); return ` Great at ${F(cm.gf)} or below, Good at ${cl}, Fair at ${F(cm.ff)}, Bad above ${F(cm.ff)}.`; })()}</div>` : '') + hb;
+      chips.safety = chips.safety.filter(c => c.name !== g.name).concat([{ name: g.name, rating: lvl }]);
       sect.safety.push(`<div class="card group">
       <div class="cardhead"><span class="badge ${ok ? cls[lvl] : 'info'}">${ok ? word[lvl] : 'INFO'}</span>
         <h3>${esc(g.name)}</h3><span class="tip" tabindex="0" aria-label="${esc(g.help)}" data-tip="${esc(g.help)}">?</span></div>${gline}
@@ -824,9 +855,19 @@ function render(label, rows, hood, origin) {
     </div>`);
   });
   let n = 0;
-  const secHtml = (title, arr, one) => arr.length ? `<div class="sec">${++n} \u00b7 ${title}</div><div class="cgrid${one ? ' one' : ''}">${arr.join('')}</div>` : '';
-  $('grid').innerHTML = ev ? secHtml('Getting around (walk time)', sect.needs) + secHtml('Context (not rated)', sect.comm, true)
-    : secHtml('Daily needs (walk time)', sect.needs) + secHtml('Safety', sect.safety, true) + secHtml('Community', sect.comm, true);
+  // Collapsible sections: the header keeps a one-line summary when closed; open/closed is remembered between checks.
+  const tcase = w => w ? w.charAt(0) + w.slice(1).toLowerCase() : '';
+  const chipHtml = key => {
+    const cs = chips[key].filter((c, i, a) => a.findIndex(x => x.name === c.name) === i), rated = cs.filter(c => c.rating);
+    if (!rated.length) return `<span class="schip info">${cs.map(c => esc(c.name)).join(' \u00b7 ')}</span>`;
+    if (rated.length <= 2) return rated.map(c => `<span class="schip ${cls[c.rating]}">${esc(c.name)} \u00b7 ${tcase(word[c.rating])}</span>`).join('');
+    const cnt = {}; rated.forEach(c => { cnt[c.rating] = (cnt[c.rating] || 0) + 1; });
+    return ['great', 'good', 'fair', 'bad'].filter(r => cnt[r]).map(r => `<span class="schip ${cls[r]}">${cnt[r]} ${tcase(word[r])}</span>`).join('');
+  };
+  const secHtml = (key, title, note, one) => sect[key].length ? `<details class="sbox" data-sec="${key}"${SEC_OPEN[key] ? ' open' : ''}><summary><span class="schev" aria-hidden="true"></span><span class="stitle">${++n} \u00b7 ${title}</span>${note ? `<span class="snote">${note}</span>` : ''}<span class="schips">${chipHtml(key)}</span></summary><div class="cgrid${one ? ' one' : ''}">${sect[key].join('')}</div></details>` : '';
+  const tools = '<div class="sectools"><button type="button" data-secall="1">Expand all</button><button type="button" data-secall="0">Collapse all</button></div>';
+  $('grid').innerHTML = tools + (ev ? secHtml('move', 'Getting around', 'walk time') + secHtml('needs', 'Daily needs', 'walk time') + secHtml('comm', 'Context', 'not rated', true)
+    : secHtml('move', 'Getting around', 'walk time') + secHtml('needs', 'Daily needs', 'walk time') + secHtml('safety', 'Safety', '', true) + secHtml('comm', 'Community', 'not scored', true));
 }
 
 // ---------- Neighborhood lookup ----------
@@ -908,7 +949,12 @@ const MapView = (() => {
   const CRIME_BANDS = ['lowest 15%', '15th-30th percentile', '30th-50th percentile', '50th-75th percentile', 'top 25%'];
   // band 0-4 from a block area's percentile (15 / 30 / 50 / 75), matching the crime rating cutoffs
   const crimeBand = pct => pct <= 15 ? 0 : pct <= 30 ? 1 : pct <= 50 ? 2 : pct <= 75 ? 3 : 4;
-  const CAT_LABEL = { all: 'reported', violent: 'violent', property: 'property' };
+  const CAT_LABEL = { all: 'reported', violent: 'violent', property: 'property', homicide: 'homicide' };
+  const CK_COLS = ['#ffe08a', '#ffbf47', '#fb8c3c', '#e5484d', '#9b1c2e'];
+  // Homicides are too rare for per-resident rates at block-group size, so the map shows counts.
+  const crimeKeyBands = cat => cat === 'homicide'
+    ? 'Block groups shaded by the number of homicides in the latest full year: ' + [[0, 'none'], [3, '1'], [4, '2 or more']].map(([b, t]) => `<span class="ck"><i style="background:${CK_COLS[b]}"></i>${t}</span>`).join('')
+    : 'Block groups shaded by incidents per 1,000 residents in the latest full year, compared with all Chicago residents (areas with no residents are not shaded): ' + CK_COLS.map((c, i) => `<span class="ck"><i style="background:${c}"></i>${CRIME_BANDS[i]}</span>`).join('');
   const catCuts = {};
   // percentile cut points for violent / property rates, computed once from the block groups (all-crime cuts come with the data)
   function cutsFor(cat) {
@@ -1029,7 +1075,9 @@ const MapView = (() => {
     return out;
   }
   function blockStyle(bk) {
-    const g = bk.g, last = CRIME_STATE.ny - 1, cat = st.crimeCat, n = cat === 'violent' ? g.v + g.h : cat === 'property' ? g.p : g.year[last];
+    const g = bk.g, last = CRIME_STATE.ny - 1, cat = st.crimeCat;
+    if (cat === 'homicide') { const h = g.h, band = h === 0 ? 0 : h === 1 ? 3 : 4; return { band, tip: `${fmtN(g.pop)} residents, ${h} homicide${h === 1 ? '' : 's'} in ${CRIME_YEARS[last]}${bk.home ? ' - your address is in this block group' : ''}` }; }
+    const n = cat === 'violent' ? g.v + g.h : cat === 'property' ? g.p : g.year[last];
     const rt = n / g.pop * 1000, pct = Math.min(100, 1 + cutsFor(cat).filter(c => c < rt).length), band = crimeBand(pct);
     return { band, tip: `${fmtN(g.pop)} residents, ${n} ${CAT_LABEL[cat]} incidents in ${CRIME_YEARS[last]}: ${rt.toFixed(0)} per 1,000 residents (${CRIME_BANDS[band]} of Chicago)${bk.home ? ' - your address is in this block group' : ''}` };
   }
@@ -1069,8 +1117,8 @@ const MapView = (() => {
     lg.insertAdjacentHTML('beforeend', '<label>Map: <select id="tileSel">' + Object.keys(TILE_SRC).map(k => `<option value="${k}">${TILE_SRC[k].name}</option>`).join('') + '</select></label>');
     $('tileSel').addEventListener('change', e => setSrc(e.target.value));
     lg.addEventListener('change', e => { const k = e.target.dataset.layer; if (k) { LAYERS[k] = e.target.checked; redraw(); } });
-    lg.insertAdjacentHTML('afterend', '<div id="crimeKey" style="display:none"><div class="ckseg" role="group" aria-label="Crime type shown on the map"><button type="button" data-cat="all" aria-pressed="true">All</button><button type="button" data-cat="violent" aria-pressed="false">Violent</button><button type="button" data-cat="property" aria-pressed="false">Property</button></div> Block groups shaded by incidents per 1,000 residents in the latest full year, compared with all Chicago residents (areas with no residents are not shaded): ' + ['#ffe08a', '#ffbf47', '#fb8c3c', '#e5484d', '#9b1c2e'].map((c, i) => `<span class="ck"><i style="background:${c}"></i>${CRIME_BANDS[i]}</span>`).join('') + '</div>');
-    $('crimeKey').addEventListener('click', e => { const c = e.target.dataset && e.target.dataset.cat; if (!c) return; st.crimeCat = c; $('crimeKey').querySelectorAll('[data-cat]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === c))); redraw(); });
+    lg.insertAdjacentHTML('afterend', '<div id="crimeKey" style="display:none"><div class="ckseg" role="group" aria-label="Crime type shown on the map"><button type="button" data-cat="all" aria-pressed="true">All</button><button type="button" data-cat="violent" aria-pressed="false">Violent</button><button type="button" data-cat="homicide" aria-pressed="false">Homicide</button><button type="button" data-cat="property" aria-pressed="false">Property</button></div> <span id="ckBands">' + crimeKeyBands('all') + '</span></div>');
+    $('crimeKey').addEventListener('click', e => { const c = e.target.dataset && e.target.dataset.cat; if (!c) return; st.crimeCat = c; $('ckBands').innerHTML = crimeKeyBands(c); $('crimeKey').querySelectorAll('[data-cat]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === c))); redraw(); });
     $('zhome').addEventListener('click', () => { if (st.home) { st.lat = st.home.lat; st.lon = st.home.lon; st.z = st.home.z; st.info = ''; redraw(); } });
     $('zin').addEventListener('click', () => { const [w, h] = size(); zoomAt(1, w / 2, h / 2); });
     $('zout').addEventListener('click', () => { const [w, h] = size(); zoomAt(-1, w / 2, h / 2); });
@@ -1197,7 +1245,7 @@ const TRANSIT = {"cta":[["ML","Brown, Orange, Pink, Purple (Express)",[41.87691,
 const CrimeX = (() => {
   const CATS = ['violent', 'property', 'other', 'homicide'], CATN = { all: 'All crime', violent: 'Violent (excl. homicide)', property: 'Property', other: 'Other', homicide: 'Homicide' };
   const RAMP = ['#ffe08a', '#ffbf47', '#fb8c3c', '#e5484d', '#9b1c2e'], DIV = ['#2a9d8f', '#9ad3bc', '#e5e7eb', '#f6a98f', '#c2412d'];
-  const S = { view: 'crime', metric: 0, dsort: 'high', cat: 'all', year: 0, mode: 'count', lat: 41.835, lon: -87.68, z: 10, outlines: false, transit: true, suburbs: true, evArr: true, labels: true, tiles: true, sel: -1, ready: false, sort: 'rate' };
+  const S = { acc: { transit: [true, 10], library: [true, 15], park: [false, 10], grocery: [false, 10], rec: [false, 15] }, view: 'crime', metric: 0, dsort: 'high', cat: 'all', year: 0, mode: 'count', lat: 41.835, lon: -87.68, z: 10, outlines: false, transit: true, suburbs: true, evArr: true, labels: true, tiles: true, sel: -1, ready: false, sort: 'rate' };
   let ny = 0, areas = [], caAreas = [], bgAreas = null, tot = [], keyHtml = '', hatch = null;
   S.geo = 'ca'; S.pref = 'ca';
   const isBG = () => S.geo === 'bg' && S.view === 'crime';
@@ -1247,6 +1295,7 @@ const CrimeX = (() => {
 
   function recalc() {
     if (S.view === 'demo') return recalcDemo();
+    if (S.view === 'access') return recalcAccess();
     const bg = isBG(), lock = bg && S.cat !== 'all';
     if (lock) { S.year = ny - 1; S.mode = 'count'; $('cYear').value = String(S.year); $('cMode').value = 'count'; }
     $('cYear').disabled = lock || S.mode === 'change'; $('cMode').disabled = lock;
@@ -1272,6 +1321,101 @@ const CrimeX = (() => {
     renderStats(); draw();
   }
 
+  // ---------- Walk access (grid of estimated walk times to each amenity) ----------
+  const ACC = [['transit', 'Train station'], ['library', 'Library'], ['park', 'Park'], ['grocery', 'Grocery store'], ['rec', 'Indoor rec space']];
+  const ACC_COL = ['#16a34a', '#a3e635', '#fde047', '#fdba74'];   // all met, most, some, one
+  const GSTEP = [0.0018, 0.0024];   // about 200 m by 200 m
+  let GRID = null;
+  const walkMin = m => m * CIRCUITY / SPEED_M_PER_MIN;
+  function buildGrid() {
+    const MAXM = 40 * SPEED_M_PER_MIN / CIRCUITY, B = 0.01;   // search out to about a 40-minute walk
+    const idx = ACC.map(([k]) => {
+      const bk = new Map();
+      DATA[k].forEach(e => e.pts.forEach((p, j) => { if (k !== 'transit' && j % 2) return; const key = Math.floor(p.lat / B) + ',' + Math.floor(p.lon / B); (bk.get(key) || bk.set(key, []).get(key)).push(p); }));
+      return bk;
+    });
+    const near = (ki, lat, lon) => {
+      const bk = idx[ki], r0 = Math.floor(lat / B), c0 = Math.floor(lon / B); let best = Infinity;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -3; dc <= 3; dc++) {
+        const a = bk.get((r0 + dr) + ',' + (c0 + dc)); if (!a) continue;
+        for (const p of a) { const d = haversine({ lat, lon }, p); if (d < best) best = d; }
+      }
+      return best <= MAXM ? walkMin(best) : Infinity;
+    };
+    let a = 90, b = -90, c = 180, d = -180;
+    caAreas.forEach(r => { a = Math.min(a, r.bb[0]); b = Math.max(b, r.bb[1]); c = Math.min(c, r.bb[2]); d = Math.max(d, r.bb[3]); });
+    const cells = [];
+    for (let lat = a + GSTEP[0] / 2; lat < b; lat += GSTEP[0]) for (let lon = c + GSTEP[1] / 2; lon < d; lon += GSTEP[1]) {
+      const ar = areaIn(caAreas, lat, lon); if (!ar) continue;
+      cells.push({ lat, lon, ca: ar.i, m: ACC.map((_, k) => near(k, lat, lon)) });
+    }
+    const bgs = BG.list.map(g => { const ar = areaIn(caAreas, g.lat, g.lon); return { pop: g.pop, ca: ar ? ar.i : -1, m: ACC.map((_, k) => near(k, g.lat, g.lon)) }; });
+    return { cells, bgs };
+  }
+  const accOn = () => ACC.map(([k], i) => [i, S.acc[k]]).filter(([, v]) => v[0]);
+  const metCount = m => accOn().filter(([i, v]) => m[i] <= v[1]).length;
+  function accColor(m) {
+    const on = accOn(), n = on.length; if (!n) return null;
+    const k = metCount(m); if (k === 0) return null;
+    return k === n ? ACC_COL[0] : n - k === 1 ? ACC_COL[1] : k >= n / 2 ? ACC_COL[2] : ACC_COL[3];
+  }
+  function accCtlHtml() {
+    const opts = v => [5, 10, 15, 20, 25, 30].map(x => `<option value="${x}"${x === v ? ' selected' : ''}>${x} min</option>`).join('');
+    return ACC.map(([k, name]) => `<label class="accitem"><input type="checkbox" data-acc="${k}"${S.acc[k][0] ? ' checked' : ''}> ${name} within <select data-accmin="${k}">${opts(S.acc[k][1])}</select></label>`).join('');
+  }
+  function recalcAccess() {
+    if (!GRID) GRID = buildGrid();
+    areas.forEach(r => { r.color = 'rgba(255,255,255,0)'; });
+    const on = accOn(), n = on.length;
+    const lab = on.map(([i, v]) => `${ACC[i][1].toLowerCase()} within ${v[1]} min`).join(', ');
+    $('cKey').innerHTML = n ? `<b>Estimated walk time from each spot (about 200 m squares): ${esc(lab)}</b> <span class="ck"><i style="background:${ACC_COL[0]}"></i>all ${n} met</span>` +
+      (n > 1 ? `<span class="ck"><i style="background:${ACC_COL[1]}"></i>all but one</span>` : '') + (n > 2 ? `<span class="ck"><i style="background:${ACC_COL[2]}"></i>at least half</span><span class="ck"><i style="background:${ACC_COL[3]}"></i>fewer</span>` : '') + '<span class="ck"><i style="background:transparent;border:1px solid #d0d5dd"></i>none met</span>'
+      : '<b>Tick at least one place above to shade the map.</b>';
+    $('cCredit').textContent = 'Walk access is estimated from straight-line distance, stretched by 1.3 for street layout and walked at 4.8 km/h (the same estimate the Address check uses when its walking-route service is unavailable). Parks and rec spaces are measured to the nearest point on the park boundary. Real walking routes can be longer near rivers, rail yards and highways. Residents are 2020 Census block-group counts, each block group placed at its center.';
+    renderAccStats(); draw();
+  }
+  function renderAccStats() {
+    const on = accOn(), n = on.length, G = GRID;
+    if (!n) { $('cTrend').innerHTML = '<h3>Walk access</h3><p class="sub">Tick a place above to see who can walk to it.</p>'; $('cHoods').innerHTML = ''; return; }
+    const allMet = m => metCount(m) === n;
+    const P = G.bgs.reduce((q, g) => q + g.pop, 0), pAll = G.bgs.reduce((q, g) => q + (allMet(g.m) ? g.pop : 0), 0);
+    const cAll = G.cells.filter(c => allMet(c.m)).length;
+    const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+    const each = on.map(([i, v]) => `<div class="hrow"><span></span><span>${esc(ACC[i][1])} within ${v[1]} min</span><span class="num">${pct(G.bgs.reduce((q, g) => q + (g.m[i] <= v[1] ? g.pop : 0), 0), P)}%</span></div>`).join('');
+    $('cTrend').innerHTML = `<h3>Who can walk to ${n > 1 ? 'all of these' : 'it'}</h3><p class="sub">Estimated from straight-line distance; see the note under the map.</p>` +
+      `<div class="accbig"><b>${pct(pAll, P)}%</b> of Chicago residents (${fmt(pAll)})<br><b>${pct(cAll, G.cells.length)}%</b> of the city's land</div>` +
+      (n > 1 ? `<p class="sub">Residents within reach of each one:</p><div>${each}</div>` : '');
+    const by = caAreas.map(r => ({ r, p: 0, m: 0 }));
+    G.bgs.forEach(g => { if (g.ca < 0) return; by[g.ca].p += g.pop; if (allMet(g.m)) by[g.ca].m += g.pop; });
+    const rows = by.filter(x => x.p > 0).map(x => ({ ...x, s: x.m / x.p })).sort((a, b) => b.s - a.s || b.p - a.p);
+    $('cHoods').innerHTML = `<h3>Community areas</h3><p class="sub">Share of residents who meet ${n > 1 ? 'all of the limits' : 'the limit'}. Tap a row to zoom to it.</p>` +
+      `<div id="hoodList"><div class="hrow dhead"><span></span><span>Area</span><span class="num">Residents</span></div>${rows.map((x, k) => `<button type="button" class="hrow d${x.r.i === S.sel ? ' cur' : ''}" data-a="${x.r.i}"><span class="n">${k + 1}</span><span>${esc(x.r.name)}</span><span class="num">${Math.round(x.s * 100)}%</span></button>`).join('')}</div>`;
+  }
+  function drawAccess(g, z, ox, oy, w, h) {
+    if (!GRID) return;
+    const p0 = proj(41.88, -87.68, z), p1 = proj(41.88 + GSTEP[0], -87.68 + GSTEP[1], z), cw = Math.abs(p1[0] - p0[0]) + .6, ch = Math.abs(p1[1] - p0[1]) + .6;
+    const by = new Map();
+    GRID.cells.forEach(c => {
+      const col = accColor(c.m); if (!col) return;
+      const p = proj(c.lat, c.lon, z), x = p[0] - ox - cw / 2, y = p[1] - oy - ch / 2;
+      if (x > w || y > h || x + cw < 0 || y + ch < 0) return;
+      (by.get(col) || by.set(col, []).get(col)).push([x, y]);
+    });
+    g.save();
+    by.forEach((arr, col) => { g.globalAlpha = col === ACC_COL[0] ? .75 : .4; g.fillStyle = col; g.beginPath(); arr.forEach(([x, y]) => g.rect(x, y, cw, ch)); g.fill(); });
+    g.restore();
+    if (z >= 13) {
+      const KC = { transit: '#2457d6', library: '#8e44ad', park: '#1e9e5a', grocery: '#00a8d6', rec: '#1f2937' };
+      accOn().forEach(([i]) => { const k = ACC[i][0]; if (k === 'park' || k === 'rec') return; g.fillStyle = KC[k]; DATA[k].forEach(e => { const p = proj(e.pts[0].lat, e.pts[0].lon, z), x = p[0] - ox, y = p[1] - oy; if (x < 0 || y < 0 || x > w || y > h) return; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.stroke(); }); });
+    }
+  }
+  function accTip(px, py) {
+    if (S.view !== 'access' || !GRID) return null;
+    const [w, h] = size(), z = S.z, c0 = proj(S.lat, S.lon, z), ll = unproj(px + c0[0] - w / 2, py + c0[1] - h / 2, z);
+    const cell = GRID.cells.find(c => Math.abs(c.lat - ll[0]) <= GSTEP[0] / 2 && Math.abs(c.lon - ll[1]) <= GSTEP[1] / 2);
+    if (!cell) return null;
+    return ACC.map(([k, name], i) => `${name.replace(' station', '').replace('Indoor rec space', 'Rec')} ${isFinite(cell.m[i]) ? Math.round(cell.m[i]) + ' min' : '40+ min'}`).join(' \u00b7 ');
+  }
   const BLUES = ['#dbeafe', '#93c5fd', '#3b82f6', '#1d4ed8', '#1e3a8a'];
   function recalcDemo() {
     const i = S.metric, f = DEMOG.fields[i], vals = areas.map(r => DEMOG.rows[r.n][i]);
@@ -1299,10 +1443,24 @@ const CrimeX = (() => {
     const bars = arr.map((v, i) => { const h = v / mx * 62, x = 40 + i * bw + 6; return `<rect x="${x}" y="${(86 - h).toFixed(1)}" width="${(bw - 12).toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="#2457d6" opacity="${i === n - 1 ? 1 : .5}"/><text x="${x + (bw - 12) / 2}" y="${(82 - h).toFixed(1)}" text-anchor="middle" font-size="10" fill="currentColor">${fmt(v)}</text><text x="${x + (bw - 12) / 2}" y="100" text-anchor="middle" font-size="9.5" fill="#667085">${CRIME_YEARS[i]}</text>`; }).join('');
     return `<div class="mini${on ? ' on' : ''}"><b>${title}</b> <span class="${pctCls(arr[0], arr[n - 1])}">${pctTxt(arr[0], arr[n - 1])}</span><svg viewBox="0 0 200 106" role="img" aria-label="${title} incidents by year">${bars}</svg></div>`;
   }
+  function areaTrendHtml(r) {
+    const L = ny - 1, bgOnly = !!r.bgn, C = r.cats, cityPop = caAreas.reduce((q, a) => q + a.pop, 0);
+    const K = [['Homicide', 3, 100000, '100,000'], ['Other violent', 0, 1000, '1,000'], ['Property', 1, 1000, '1,000'], ['Other', 2, 1000, '1,000']];
+    const ch = a => !bgOnly && a[0] > 0 ? `<span class="${pctCls(a[0], a[L])}">${pctTxt(a[0], a[L])}</span>` : '<span class="muted">n/a</span>';
+    const rows = K.map(([n, k, per, pt]) => { const v = C[k][L], rt = r.pop ? v / r.pop * per : 0, cr = tot[k][L] / cityPop * per;
+      return `<div class="hrow at"><span>${n}</span><span class="num">${fmt(v)}</span><span class="num">${r.pop ? rt.toFixed(1) : 'n/a'} <small>/${pt}</small></span><span class="num">${cr.toFixed(1)}</span><span class="num">${ch(C[k])}</span></div>`; }).join('');
+    const allA = C[0].map((_, y) => C[0][y] + C[1][y] + C[2][y] + C[3][y]);
+    return `<h3>${esc(nm(r))}</h3><p class="sub">Reported incidents in ${CRIME_YEARS[L]} by category, with rates per resident and the citywide rate for comparison${bgOnly ? '. Block groups have the category split for ' + CRIME_YEARS[L] + ' only.' : ', and the change since ' + CRIME_YEARS[0] + '.'}</p>` +
+      `<div id="areaTbl"><div class="hrow at dhead"><span>Category</span><span class="num">Incidents</span><span class="num">Rate here</span><span class="num">Citywide</span><span class="num">Change</span></div>${rows}</div>` +
+      (bgOnly ? '' : `<div class="minis">${mini('All crime', allA, S.cat === 'all')}${mini('Homicide', C[3], S.cat === 'homicide')}${mini('Other violent', C[0], S.cat === 'violent')}${mini('Property', C[1], S.cat === 'property')}${mini('Other', C[2], S.cat === 'other')}</div>`) +
+      `<p class="sub">Homicide rates are per 100,000 residents; the others per 1,000. Time of day by area is not available yet.</p>` +
+      `<button type="button" class="linkbtn" data-clearsel>Back to citywide trend</button>`;
+  }
   function renderStats() {
     const all = tot[0].map((_, y) => tot[0][y] + tot[1][y] + tot[2][y] + tot[3][y]), L = ny - 1;
     const sent = [['homicides', tot[3]], ['other violent', tot[0]], ['property', tot[1]], ['overall', all]].map(([n, a]) => `${n} ${a[0] ? (a[L] < a[0] ? 'down ' : 'up ') + Math.abs(Math.round((a[L] - a[0]) / a[0] * 100)) + '%' : 'n/a'}`).join(', ');
-    $('cTrend').innerHTML = `<h3>Citywide trend</h3><p class="sub">Reported incidents per year. From ${CRIME_YEARS[0]} to ${CRIME_YEARS[L]}: ${sent}.</p><div class="minis">${mini('All crime', all, S.cat === 'all')}${mini('Homicide', tot[3], S.cat === 'homicide')}${mini('Other violent', tot[0], S.cat === 'violent')}${mini('Property', tot[1], S.cat === 'property')}${mini('Other', tot[2], S.cat === 'other')}</div>`;
+    if (S.sel >= 0 && areas[S.sel]) $('cTrend').innerHTML = areaTrendHtml(areas[S.sel]);
+    else $('cTrend').innerHTML = `<h3>Citywide trend</h3><p class="sub">Reported incidents per year. From ${CRIME_YEARS[0]} to ${CRIME_YEARS[L]}: ${sent}.</p><div class="minis">${mini('All crime', all, S.cat === 'all')}${mini('Homicide', tot[3], S.cat === 'homicide')}${mini('Other violent', tot[0], S.cat === 'violent')}${mini('Property', tot[1], S.cat === 'property')}${mini('Other', tot[2], S.cat === 'other')}</div>`;
     const bg = isBG(), rows = areas.filter(r => !bg || (!r.nodata && r.pop >= BG_SMALL)), totV = areas.reduce((q, r) => q + r.v, 0), totP = areas.reduce((q, r) => q + r.pop, 0);
     if (S.sort === 'rate') rows.sort((x, y) => y.rate - x.rate);
     else if (S.sort === 'low') rows.sort((x, y) => x.rate - y.rate);
@@ -1418,6 +1576,7 @@ const CrimeX = (() => {
       if (r.small && S.view === 'crime') { g.fillStyle = hp; g.fill(); }
       g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = bgd ? .6 : 1.2; g.stroke();
     });
+    if (S.view === 'access') drawAccess(g, z, ox, oy, w, h);
     if (S.outlines) {
       HOODS.forEach(hd => { g.beginPath(); hd.rings.forEach(f => { for (let i = 0; i < f.length; i += 2) { const p = proj(f[i], f[i + 1], z); if (i) g.lineTo(p[0] - ox, p[1] - oy); else g.moveTo(p[0] - ox, p[1] - oy); } g.closePath(); }); g.strokeStyle = 'rgba(52,64,84,.55)'; g.lineWidth = .8; g.stroke(); });
     }
@@ -1460,17 +1619,22 @@ const CrimeX = (() => {
   function pick(px, py) {
     const [w, h] = size(), c = proj(S.lat, S.lon, S.z), p = unproj(c[0] - w / 2 + px, c[1] - h / 2 + py, S.z), r = areaAt(p[0], p[1]);
     S.sel = r ? r.i : -1;
-    if (!r) { $('cInfo').textContent = ''; if (S.view === 'demo') renderDemoStats(); return draw(); }
+    if (!r) { $('cInfo').textContent = ''; if (S.view === 'demo') renderDemoStats(); else if (S.view === 'crime') renderStats(); return draw(); }
+    if (S.view === 'access') {
+      if (GRID) { const t = accTip(px, py); $('cInfo').innerHTML = `<b>${esc(r.name)}</b>${t ? ': ' + esc(t) : ''}`; renderAccStats(); }
+      return draw();
+    }
     if (S.view === 'demo') {
       const i = S.metric, cv = DEMOG.city[i];
       $('cInfo').innerHTML = `<b>${esc(r.name)}</b>: ${esc(DEMOG.fields[i][1])} ${demoFmt(i, r.dv)}${cv != null ? ' (citywide ' + demoFmt(i, cv) + ')' : ''}`;
       renderDemoStats(); return draw();
     }
     const ys = yrsIdx(), by = r.bgn && S.year !== ny - 1 ? 'type split available for ' + CRIME_YEARS[ny - 1] + ' only' : CATS.map((n, k) => `${n} ${ys.reduce((q, y) => q + r.cats[k][y], 0)}`).join(', ');
+    renderStats();
     $('cInfo').innerHTML = `<b>${esc(nm(r))}</b>${r.small ? ' †' : ''}: ${r.nodata ? 'no residents, so no rate; ' : r.rate.toFixed(1) + ' '}incidents per ${PERT()} residents (${fmt(r.v)} ${esc(CATN[S.cat].toLowerCase())} incidents, ${fmt(r.pop)} residents, ${esc(yearLabel())})<br>All types, ${esc(yearLabel())}: ${by}<br>${CRIME_YEARS[0]} to ${CRIME_YEARS[ny - 1]}: ${fmt(r.a)} → ${fmt(r.b)} (${pctTxt(r.a, r.b)})${r.small ? (r.bgn ? '<br>Under 300 residents, so this rate can swing a lot.' : '<br>Under 10,000 residents, so this rate can swing a lot.') : ''}`;
     draw();
   }
-  function flyTo(i) { const r = areas[i]; S.sel = i; fitBox(...r.bb); if (S.view === 'demo') { $('cInfo').innerHTML = `<b>${esc(r.name)}</b>: ${esc(DEMOG.fields[S.metric][1])} ${demoFmt(S.metric, r.dv)}`; renderDemoStats(); draw(); try { $('cmap').scrollIntoView({ block: 'nearest' }); } catch (e) {} return; } $('cInfo').innerHTML = `<b>${esc(nm(r))}</b>${r.small ? ' †' : ''}: ${r.rate.toFixed(1)} per ${PERT()} residents (${fmt(r.v)} incidents, ${fmt(r.pop)} residents)`; draw(); try { $('cmap').scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+  function flyTo(i) { const r = areas[i]; S.sel = i; fitBox(...r.bb); if (S.view === 'demo') { $('cInfo').innerHTML = `<b>${esc(r.name)}</b>: ${esc(DEMOG.fields[S.metric][1])} ${demoFmt(S.metric, r.dv)}`; renderDemoStats(); draw(); try { $('cmap').scrollIntoView({ block: 'nearest' }); } catch (e) {} return; } if (S.view === 'access') { $('cInfo').innerHTML = `<b>${esc(r.name)}</b>`; renderAccStats(); draw(); try { $('cmap').scrollIntoView({ block: 'nearest' }); } catch (e) {} return; } $('cInfo').innerHTML = `<b>${esc(nm(r))}</b>${r.small ? ' †' : ''}: ${r.rate.toFixed(1)} per ${PERT()} residents (${fmt(r.v)} incidents, ${fmt(r.pop)} residents)`; renderStats(); draw(); try { $('cmap').scrollIntoView({ block: 'nearest' }); } catch (e) {} }
 
   function init() {
     $('tabBtnCheck').addEventListener('click', () => setTab('check')); $('tabBtnCrime').addEventListener('click', () => setTab('crime'));
@@ -1478,6 +1642,7 @@ const CrimeX = (() => {
     $('cYear').addEventListener('change', e => { S.year = e.target.value === 'all' ? 'all' : +e.target.value; recalc(); });
     $('cGeo').addEventListener('click', e => { const b = e.target.closest('[data-geo]'); if (!b || b.dataset.geo === S.pref) return; S.pref = b.dataset.geo; applyGeo(true); recalc(); });
     $('cMode').addEventListener('change', e => { S.mode = e.target.value; $('cYear').disabled = S.mode === 'change'; recalc(); });
+    $('cTrend').addEventListener('click', e => { if (e.target.closest('[data-clearsel]')) { S.sel = -1; $('cInfo').textContent = ''; renderStats(); draw(); } });
     $('cHoods').addEventListener('click', e => {
       const d = e.target.closest('[data-dsort]'); if (d) { S.dsort = d.dataset.dsort; renderDemoStats(); return; }
       const s = e.target.closest('[data-sort]'); if (s) { S.sort = s.dataset.sort; renderStats(); return; }
@@ -1490,9 +1655,15 @@ const CrimeX = (() => {
     $('cView').addEventListener('click', e => {
       const b = e.target.closest('[data-view]'); if (!b || b.dataset.view === S.view) return;
       S.view = b.dataset.view; applyGeo(false); [...$('cView').children].forEach(x => x.classList.toggle('on', x === b));
-      $('cCrimeCtl').hidden = S.view !== 'crime'; $('cDemoCtl').hidden = S.view !== 'demo';
+      $('cCrimeCtl').hidden = S.view !== 'crime'; $('cDemoCtl').hidden = S.view !== 'demo'; $('cAccCtl').hidden = S.view !== 'access';
+      if (S.view === 'access' && !$('cAccCtl').innerHTML) $('cAccCtl').innerHTML = accCtlHtml();
       $('cInfo').textContent = '';
       if (S.view === 'demo' && S.sel < 0 && MapView.state.origin) { const a = areaAt(MapView.state.origin.lat, MapView.state.origin.lon); if (a) S.sel = a.i; }
+      recalc();
+    });
+    $('cAccCtl').addEventListener('change', e => {
+      const k = e.target.dataset.acc, km = e.target.dataset.accmin;
+      if (k) S.acc[k][0] = e.target.checked; else if (km) S.acc[km][1] = +e.target.value; else return;
       recalc();
     });
     $('cOutl').addEventListener('change', e => { S.outlines = e.target.checked; redraw(); });
@@ -1501,7 +1672,7 @@ const CrimeX = (() => {
     $('cEvArr').addEventListener('change', e => { S.evArr = e.target.checked; $('cTip').hidden = true; redraw(); });
     $('cmap').addEventListener('pointermove', e => {
       const tip = $('cTip'); if (e.buttons || e.pointerType === 'touch') { tip.hidden = true; return; }
-      const r = $('cmap').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, L = transitAt(x, y), t = L ? L.name : extraTip(x, y);
+      const r = $('cmap').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, L = transitAt(x, y), t = L ? L.name : (accTip(x, y) || extraTip(x, y));
       if (!t) { tip.hidden = true; return; }
       tip.textContent = t; tip.hidden = false;
       tip.style.left = Math.min(x + 12, r.width - tip.offsetWidth - 6) + 'px'; tip.style.top = Math.max(6, y - 30) + 'px';

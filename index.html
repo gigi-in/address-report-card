@@ -17,6 +17,7 @@
   .actions { display:flex; gap:8px; }
   .ghost { padding:7px 12px; font-size:.9rem; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); cursor:pointer; }
   .ghost.round { width:34px; padding:7px 0; border-radius:50%; font-weight:700; }
+  #homeBtn { display:inline-flex; align-items:center; justify-content:center; height:34px; }
   .search { display:flex; gap:8px; }
   .search input[type=text] { flex:1; padding:10px 12px; font-size:1rem; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--text); }
   .search button { padding:10px 20px; font-size:1rem; border:0; border-radius:10px; background:var(--accent); color:#fff; cursor:pointer; }
@@ -153,6 +154,7 @@
   #cLeg { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-size:.8rem; color:var(--muted); } #cLeg label { display:inline-flex; align-items:center; gap:5px; }
   .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:12px; }
   .panel h3 { margin:0 0 2px; font-size:1rem; } .panel .sub { margin:0 0 8px; color:var(--muted); font-size:.82rem; }
+  .flist { margin:4px 0 8px; padding-left:18px; } .flist li { margin:4px 0; font-size:.9rem; }
   .homh { margin:14px 0 2px; font-size:.95rem; } .homchart { width:100%; max-width:420px; height:auto; display:block; }
   .minis { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
   .mini { border:1px solid var(--line); border-radius:10px; padding:6px 8px; } .mini.on { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); } .mini b { font-size:.85rem; } .mini span { font-size:.8rem; font-weight:600; } .mini svg { width:100%; height:auto; display:block; color:var(--text); }
@@ -227,7 +229,7 @@
       <p class="tag">How an address rates on transit, walkability and daily needs.</p>
     </div>
     <div class="actions">
-      <button class="ghost" id="homeBtn" type="button" title="Start over: clear the address and go back to the start page">&#8962; Home</button>
+      <button class="ghost round" id="homeBtn" type="button" aria-label="Home" title="Home: clear the address and start over"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 3.5l9 7.7V21h-6.2v-6.3H9.2V21H3z" fill="#1c2230"/></svg></button>
       <button class="ghost" id="limitsBtn" type="button" aria-expanded="false">Limits</button>
       <button class="ghost round" id="faqBtn" type="button" aria-label="How this is calculated" title="How this is calculated">?</button>
     </div>
@@ -318,13 +320,13 @@
       <h3>What is in the community profile?</h3>
       <p>The address check shows a profile card for the address's community area: income, rent, home value, share of renters, housing cost burden, education, age, population change, commuting and car access, with each area's rank among the 77 and a citywide comparison, plus the mix of race and ethnicity and ages. These are estimates for the whole community area, mostly from the 2020-2024 American Community Survey, so they describe the area on average and not a particular block. Small areas have wide margins of error. The profile is not rated, because what counts as good depends on what you are looking for.</p>
       <h3>Credits</h3>
-      <p>Train stops, library branches, park boundaries, neighborhood boundaries and reported-crime data come from the City of Chicago Data Portal (Chicago Transit Authority, Chicago Public Library, Chicago Park District, City of Chicago and Chicago Police Department). Metra station locations are from Metra's published data. Suburb boundaries on the Community explorer map are from the Chicago Metropolitan Agency for Planning (CMAP). Evanston arrests (2016 to 2021) are from the City of Evanston's police arrest data, leaving out arrests recorded at the police headquarters block on Elmwood Avenue (mostly warrants and station bookings, not where an incident happened), placed using its published coordinates, the U.S. Census Bureau geocoder and nearby addresses in the same file; Evanston's population is the 2020 Census count (78,110). Arrests are not reported crimes, so they are shown separately and are not compared with Chicago's crime rates. Rail line shapes on the Community explorer map: CTA 'L' lines from the City of Chicago Data Portal, and Metra and South Shore lines from a Metra lines file supplied by the site owner. The grocery store list was supplied by the site owner. Community area boundaries are from the City of Chicago Data Portal. Community area populations and demographic estimates (2020-2024 American Community Survey and other sources) are from the Chicago Metropolitan Agency for Planning (CMAP) Community Data Snapshots. Address search (Nominatim) and walking routes (Valhalla) are &copy; OpenStreetMap contributors, available under the Open Database License. Street map tiles are from OpenStreetMap (default) or Esri (selectable under the map). Election results (November 5, 2024) are from the Chicago Board of Election Commissioners, matched to the City's ward-precinct boundaries.</p>
+      <p>Train stops, library branches, park boundaries, neighborhood boundaries and reported-crime data come from the City of Chicago Data Portal (Chicago Transit Authority, Chicago Public Library, Chicago Park District, City of Chicago and Chicago Police Department). Metra station locations are from Metra's published data. Live flood alerts and river gauge readings come from NOAA's National Weather Service (api.weather.gov and the National Water Prediction Service). Suburb boundaries on the Community explorer map are from the Chicago Metropolitan Agency for Planning (CMAP). Evanston arrests (2016 to 2021) are from the City of Evanston's police arrest data, leaving out arrests recorded at the police headquarters block on Elmwood Avenue (mostly warrants and station bookings, not where an incident happened), placed using its published coordinates, the U.S. Census Bureau geocoder and nearby addresses in the same file; Evanston's population is the 2020 Census count (78,110). Arrests are not reported crimes, so they are shown separately and are not compared with Chicago's crime rates. Rail line shapes on the Community explorer map: CTA 'L' lines from the City of Chicago Data Portal, and Metra and South Shore lines from a Metra lines file supplied by the site owner. The grocery store list was supplied by the site owner. Community area boundaries are from the City of Chicago Data Portal. Community area populations and demographic estimates (2020-2024 American Community Survey and other sources) are from the Chicago Metropolitan Agency for Planning (CMAP) Community Data Snapshots. Address search (Nominatim) and walking routes (Valhalla) are &copy; OpenStreetMap contributors, available under the Open Database License. Street map tiles are from OpenStreetMap (default) or Esri (selectable under the map). Election results (November 5, 2024) are from the Chicago Board of Election Commissioners, matched to the City's ward-precinct boundaries.</p>
       <h3>How are walking times measured?</h3>
       <p>The page finds the three closest places of each kind in a straight line, asks for a real walking route to each, and uses the shortest. If the route service can't be reached, it estimates from straight-line distance (x1.3 for streets, at 4.8 km/h) and marks the result "(estimated)". For parks, the walk is to the nearest point on the park's boundary.</p>
       <h3>What do Great, Good, Fair and Bad mean?</h3>
       <p>Good means within the limit set for that measure. Great means well inside it: within half the limit by default. Fair means over the limit but within the Fair multiplier (1.5 times by default). Bad means beyond that. The card shows the cutoffs for each level. Change any limit, or the Great and Fair multipliers, under Limits.</p>
       <h3>How is the overall rating decided?</h3>
-      <p>The overall rating is a weighted average, so one weak measure does not sink an otherwise strong address. Each rated measure scores 100 for Great, 75 for Good, 50 for Fair and 0 for Bad, and the scores are averaged using each measure's weight. By default the walk to a train station counts 3, crime counts 3 (as one measure: its views are combined first, two thirds from your block group and one third from the surrounding block groups; the community area is shown but not counted), the library counts 2, and every other measure counts 1. A Bad on a minor measure barely moves the result, while a Bad on crime or transit pulls it down a lot. The average then becomes a rating: 85 or more is Great, 70 or more is Good, 50 or more is Fair, and anything lower is Bad. If the crime rating is Bad, the overall rating can be no better than Fair: the score is held at 69 and the line under it gives the score it would otherwise have. The score out of 100 is shown next to it, along with the count of Great, Good, Fair and Bad measures. A measure that couldn't be checked, or that is information only, is left out. Change the weights under Limits.</p>
+      <p>The overall rating is a weighted average, so one weak measure does not sink an otherwise strong address. Each rated measure scores 100 for Great, 75 for Good, 50 for Fair and 0 for Bad, and the scores are averaged using each measure's weight. By default the walk to a train station counts 3, crime counts 3 (as one measure: its views are combined first, two thirds from your block group and one third from the surrounding block groups; the community area is shown but not counted), the library counts 2, and every other measure (including the nearest bus stop) counts 1. A Bad on a minor measure barely moves the result, while a Bad on crime or transit pulls it down a lot. The average then becomes a rating: 85 or more is Great, 70 or more is Good, 50 or more is Fair, and anything lower is Bad. If the crime rating is Bad, the overall rating can be no better than Fair: the score is held at 69 and the line under it gives the score it would otherwise have. The score out of 100 is shown next to it, along with the count of Great, Good, Fair and Bad measures. A measure that couldn't be checked, or that is information only, is left out. Change the weights under Limits.</p>
       <h3>How is "downtown by train" estimated?</h3>
       <p>It adds the walk to the nearest station to a ride estimate from that station to Clark/Lake in the Loop. The ride is a distance-based estimate (distance x1.2, at about 30 km/h for the L and 45 km/h for Metra), not a schedule. It leaves out waiting and transfers, so tools like Google Maps will usually show a longer time.</p>
       <h3>What counts as an indoor rec space?</h3>
@@ -464,6 +466,7 @@ const DATA = {
   })
 };
 
+DATA.bus = BUS_STOPS.map(b => ({ tags: { name: b[2], network: 'CTA bus', extra: b[3] ? 'route' + (b[3].includes(',') ? 's ' : ' ') + b[3].replace(/,/g, ', ') : '' }, pts: [{ lat: b[0], lon: b[1] }] }));
 DATA.rec = [
   ...REC.map(([i, extra]) => ({ tags: { name: PARKS[i][0], network: 'CPD', extra }, pts: DATA.park[i].pts })),
   ...EXTRA_REC.map(([name, lat, lon, type]) => ({ tags: { name, network: 'Private', extra: type }, pts: [{ lat, lon }] }))
@@ -609,16 +612,47 @@ function busCard(o) {
   const hits = BUS_STOPS.filter(b => Math.abs(b[0] - o.lat) < dl && Math.abs(b[1] - o.lon) < dn)
     .map(b => ({ name: b[2], routes: b[3] ? b[3].split(',') : [], lat: b[0], lon: b[1], d: haversine(o, { lat: b[0], lon: b[1] }) })).filter(b => b.d <= R).sort((a, b) => a.d - b.d);
   const routes = [...new Set(hits.flatMap(b => b.routes))].sort((a, b) => (parseInt(a.replace(/\D/g, '')) || 999) - (parseInt(b.replace(/\D/g, '')) || 999) || a.localeCompare(b));
-  const mins = d => Math.max(1, Math.round(d * CIRCUITY / SPEED_M_PER_MIN)), n = hits.length;
-  const near = hits[0];
+  const n = hits.length;
   const html = `<p class="detail"><b>${n}</b> bus stop${n === 1 ? '' : 's'} within about a ${MIN}-minute walk (${(R / 1609.34).toFixed(2)} mi straight line)${n ? `, served by <b>${routes.length}</b> route${routes.length === 1 ? '' : 's'}: ${esc(routes.join(', '))}` : ''}.</p>` +
-    (near ? `<p class="detail">Nearest: ${esc(near.name)}${near.routes.length ? ' (route' + (near.routes.length > 1 ? 's ' : ' ') + esc(near.routes.join(', ')) + ')' : ''}, about ${mins(near.d)} min walk (estimated).</p>` : '') +
-    '<p class="limit">Each intersection counts once: stops for both directions are one stop. Not rated.</p>';
+'';
   return { info: true, text: `${n} bus stops within ${MIN} min walk`, html, stops: hits.map(b => ({ name: b.name + (b.routes.length ? ' \u00b7 ' + b.routes.join(', ') : ''), lat: b.lat, lon: b.lon })) };
 }
-const BUS_METRIC = { id: 'bus', name: 'Bus stops within a 10-minute walk', info: true, sec: 'move',
-  help: 'CTA bus stops within about a 10-minute walk (straight-line distance, same walking rule as the other measures). Stops on opposite sides of the street, or named in either street order, at the same intersection count as one. Shows the routes they serve. Not rated.',
-  run: (o) => busCard(o) };
+const BUS_METRIC = { id: 'bus', name: 'Bus stop', limit: 10, unit: 'min walk', gf: 5/10, ff: 15/10, weight: 1, sec: 'move',
+  help: 'Walking time to the nearest CTA bus stop, plus how many stops and routes are within about a 10-minute walk. Each intersection counts once: stops for both directions are one stop.',
+  run: async (o, lim) => { const r = await evaluate(o, DATA.bus, lim, 'bus'), c = busCard(o); return { ...r, html: `<p class="detail">${esc(r.text)}</p>` + c.html, stops: c.stops }; } };
+// ---------- Flooding now (NOAA / National Weather Service, live) ----------
+const NOAA_ALERTS = (lat, lon) => `https://api.weather.gov/alerts/active?point=${lat.toFixed(4)},${lon.toFixed(4)}`;
+const NOAA_GAUGES = (lat, lon) => 'https://mapservices.weather.noaa.gov/eventdriven/rest/services/water/riv_gauges/MapServer/0/query?' + new URLSearchParams({ geometry: lon.toFixed(5) + ',' + lat.toFixed(5), geometryType: 'esriGeometryPoint', inSR: '4326', spatialRel: 'esriSpatialRelIntersects', distance: '15000', units: 'esriSRUnit_Meter', outFields: '*', returnGeometry: 'true', outSR: '4326', f: 'json' });
+const GAUGE_STATUS = { major: ['Major flooding', 'fail'], moderate: ['Moderate flooding', 'fail'], minor: ['Minor flooding', 'fair'], action: ['Near flood stage (action)', 'fair'], no_flooding: ['No flooding', 'pass'], not_defined: ['Flood stage not defined', 'info'], low_threshold: ['Low water', 'info'], obs_not_current: ['No current reading', 'info'], out_of_service: ['Out of service', 'info'] };
+async function getJSON(url, ms = 7000) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+  try { const r = await fetch(url, { signal: ctl.signal, headers: { Accept: 'application/geo+json, application/json' } }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+async function floodCard(o) {
+  const [al, ga] = await Promise.allSettled([getJSON(NOAA_ALERTS(o.lat, o.lon)), getJSON(NOAA_GAUGES(o.lat, o.lon))]);
+  const fmtT = t => { try { return new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
+  let html = '';
+  if (al.status === 'fulfilled') {
+    const fl = ((al.value && al.value.features) || []).map(f => f.properties || {}).filter(p => /flood/i.test(p.event || ''));
+    html += fl.length ? `<p class="detail"><b>Active flood alert${fl.length > 1 ? 's' : ''} for this location:</b></p><ul class="flist">${fl.map(p => `<li><span class="badge small ${/warning/i.test(p.event) ? 'fail' : 'fair'}">${esc(p.event)}</span> ${esc(p.headline || '')}${p.ends || p.expires ? ` (until ${esc(fmtT(p.ends || p.expires))})` : ''}</li>`).join('')}</ul>`
+      : '<p class="detail"><b>No active flood watches, warnings or advisories</b> from the National Weather Service for this location right now.</p>';
+  } else html += '<p class="detail">Could not reach the National Weather Service alerts service, so active flood alerts are not shown. Try again later.</p>';
+  if (ga.status === 'fulfilled' && ga.value && !ga.value.error) {
+    const gs = (ga.value.features || []).map(f => { const a = {}; Object.keys(f.attributes || {}).forEach(k => { a[k.toLowerCase()] = f.attributes[k]; }); const g = f.geometry || {}; a.d = g.y != null ? haversine(o, { lat: g.y, lon: g.x }) : Infinity; return a; })
+      .filter(a => a.status !== 'out_of_service').sort((a, b) => a.d - b.d).slice(0, 3);
+    if (gs.length) html += `<p class="detail"><b>Nearest river and lake gauges</b> (latest reading):</p><ul class="flist">${gs.map(a => { const st = GAUGE_STATUS[a.status] || [String(a.status || 'Unknown').replace(/_/g, ' '), 'info'];
+      const obs = a.observed != null && a.observed !== '' && +a.observed > -999 ? `${(+a.observed).toFixed(1)} ${esc(a.units || 'ft')}` : '';
+      const fs = a.flood != null && a.flood !== '' && +a.flood > -999 ? `, flood stage ${(+a.flood).toFixed(1)} ${esc(a.units || 'ft')}` : '';
+      return `<li><span class="badge small ${st[1]}">${esc(st[0])}</span> <a href="https://water.noaa.gov/gauges/${encodeURIComponent(String(a.gaugelid || '').toLowerCase())}" target="_blank" rel="noopener">${esc(a.location || a.gaugelid || 'Gauge')}</a>${a.waterbody ? ' (' + esc(a.waterbody) + ')' : ''}, ${(a.d / 1609.34).toFixed(1)} mi away${obs ? ': ' + obs + fs : ''}${a.obstime ? ', ' + esc(fmtT(a.obstime)) : ''}</li>`; }).join('')}</ul>`;
+    else html += '<p class="detail">No NOAA river or lake gauges within about 9 miles.</p>';
+  } else html += '<p class="detail">Could not reach the NOAA river gauge service, so nearby gauge readings are not shown.</p>';
+  html += '<p class="limit">Live from NOAA’s National Weather Service when you check the address. This shows current conditions, not long-term flood risk; most Chicago flooding is basement and street flooding from heavy rain, which gauges do not measure.</p>';
+  return { info: true, text: '', html };
+}
+const FLOOD_METRIC = { id: 'flood', name: 'Flooding now (NOAA)', info: true, sec: 'safety',
+  help: 'Live from NOAA’s National Weather Service: any active flood watch, warning or advisory covering the address, and the latest status of the three nearest river and lake gauges (within about 9 miles). Not rated.',
+  run: (o) => floodCard(o) };
 function homWalkCard(o) {
   const H = HOM, hits = H.near(o.lat, o.lon), pts = hits.map(x => x.p), n = pts.length;
   const last12 = pts.filter(p => p.day > H.endDay - 365).length, pct = H.rank(n);
@@ -753,6 +787,7 @@ METRICS.push({ id: 'demo', name: 'Community profile', info: true,
   help: 'Who lives in the address\'s community area: income, housing, education, commuting and the population mix, with rank among the 77 community areas. Not rated, because what counts as good depends on what you are looking for.',
   run: (o) => demoCard(o) });
 METRICS.push(BUS_METRIC);
+METRICS.push(FLOOD_METRIC);
 METRICS.push({ id: 'homwalk', name: 'Homicides within a 15-minute walk', info: true, sec: 'safety',
   help: 'Homicides reported within about a 15-minute walk of the address (straight-line distance, using the same walking rule as the other measures), from January 2021 to the latest data. Each homicide also counts in the crime rating; this card is not rated on its own.',
   run: (o) => homWalkCard(o) });
@@ -787,6 +822,7 @@ const EV_METRICS = [
     help: 'Walk to the nearest CTA or Metra station plus an estimated ride to the Loop. Distance-based, so it leaves out waiting and transfers; Metra and the Purple Line Express are usually faster than this estimate at rush hour.',
     run: (o, lim, res) => { const a = res.cta && res.cta.best, b = res.metra && res.metra.best, c = [a && rideFromDowntown(a, lim), b && rideFromDowntown(b, lim)].filter(Boolean); return c.sort((x, y) => x.mins - y.mins)[0] || rideFromDowntown(null, lim); } },
   BUS_METRIC,
+  FLOOD_METRIC,
   { id: 'evarr', name: 'Arrests nearby (Evanston Police)', info: true,
     help: 'Evanston Police arrests from 2016 to 2021 within a quarter mile of the address, from the City of Evanston\'s arrest data. Arrests are not reported crimes, and the years do not match Chicago\'s, so this is shown for context only.',
     run: (o) => evArrestsCard(o) },
@@ -817,7 +853,7 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.matche
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-secall]'); if (!b) return; const open = b.dataset.secall === '1'; document.querySelectorAll('#grid details.sbox').forEach(d => { d.open = open; SEC_OPEN[d.dataset.sec] = open; }); });
 window.addEventListener('beforeprint', () => { document.querySelectorAll('#grid details.sbox').forEach(d => { d.dataset.wasOpen = d.open ? '1' : ''; d.open = true; }); });
 window.addEventListener('afterprint', () => { document.querySelectorAll('#grid details.sbox').forEach(d => { d.open = d.dataset.wasOpen === '1'; }); });
-const SHORT = { bus: 'Bus stops', homwalk: 'Homicides nearby', transit: 'Train station', library: 'Library', park: 'Park', grocery: 'Grocery', downtown: 'Downtown by train', rec: 'Indoor rec space' };
+const SHORT = { flood: 'Flooding now', bus: 'Bus stop', homwalk: 'Homicides nearby', transit: 'Train station', library: 'Library', park: 'Park', grocery: 'Grocery', downtown: 'Downtown by train', rec: 'Indoor rec space' };
 function scoreEntries(rows) {
   const out = [], seen = new Set();
   rows.filter(r => !r.res.error && !r.res.info).forEach(r => {
@@ -932,8 +968,8 @@ function render(label, rows, hood, origin) {
   };
   const secHtml = (key, title, note, one) => sect[key].length ? `<details class="sbox" data-sec="${key}"${SEC_OPEN[key] ? ' open' : ''}><summary><span class="schev" aria-hidden="true"></span><span class="stitle">${++n} \u00b7 ${title}</span>${note ? `<span class="snote">${note}</span>` : ''}<span class="schips">${chipHtml(key)}</span></summary><div class="cgrid${one ? ' one' : ''}">${sect[key].join('')}</div></details>` : '';
   const tools = '<div class="sectools"><button type="button" data-secall="1">Expand all</button><button type="button" data-secall="0">Collapse all</button></div>';
-  $('grid').innerHTML = tools + (ev ? secHtml('move', 'Getting around', 'walk time') + secHtml('needs', 'Daily needs', 'walk time') + secHtml('comm', 'Context', 'not rated', true)
-    : secHtml('move', 'Getting around', 'walk time') + secHtml('needs', 'Daily needs', 'walk time') + secHtml('safety', 'Safety', '', true) + secHtml('comm', 'Community', 'not scored', true));
+  $('grid').innerHTML = tools + (ev ? secHtml('move', 'Getting around', 'walk time') + secHtml('needs', 'Daily needs', 'walk time') + secHtml('safety', 'Risks', 'not rated', true) + secHtml('comm', 'Context', 'not rated', true)
+    : secHtml('move', 'Getting around', 'walk time') + secHtml('needs', 'Daily needs', 'walk time') + secHtml('safety', 'Safety & risks', '', true) + secHtml('comm', 'Community', 'not scored', true));
 }
 
 // ---------- Neighborhood lookup ----------
